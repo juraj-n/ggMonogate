@@ -12,5 +12,29 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
+  api:
+    build:
+      context: ./MonogateApp
+      dockerfile: MonogateApp.Api/Dockerfile
+    container_name: monogate-api
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    ports:
+      - "5000:8080"
+      
+  web:
+    build:
+      context: ./MonogateApp
+      dockerfile: MonogateApp.Web/Dockerfile
+    container_name: monogate-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5001:8080"
+
 volumes:
   db-data:
