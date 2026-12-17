@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MonogateApp.Api/MonogateApp.Api.csproj" />
+  <Project Path="MonogateApp.Shared/MonogateApp.Shared.csproj" />
+  <Project Path="MonogateApp.Web/MonogateApp.Web.csproj" />
+</Solution>
