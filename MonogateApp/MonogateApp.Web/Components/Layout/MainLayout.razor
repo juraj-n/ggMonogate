@@ -1,9 +1,40 @@
 ﻿@inherits LayoutComponentBase
+@using MonogateApp.Web.Services
+@inject CurrentUserService CurrentUser
+@inject NavigationManager Navigation
 
-@Body
+<header class="pixel-panel topbar">
+    <div></div>
 
-<div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
-</div>
+    <nav class="topbar-nav">
+        <button class="pixel-button" type="button">CHARACTERS</button>
+        <button class="pixel-button" type="button">JOINED CAMPAIGNS</button>
+        <button class="pixel-button" type="button">MY CAMPAIGNS</button>
+    </nav>
+
+    <div class="topbar-user">
+        <span class="topbar-username">@CurrentUser.User?.Username</span>
+        <button class="pixel-button" type="button" @onclick="LogOutAsync">LOG OUT</button>
+    </div>
+</header>
+
+<main class="content">
+    @Body
+</main>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await CurrentUser.LoadAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task LogOutAsync()
+    {
+        await CurrentUser.SignOutAsync();
+        Navigation.NavigateTo("/login");
+    }
+}

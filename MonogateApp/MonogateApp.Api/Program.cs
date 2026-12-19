@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using MonogateApp.Api.Data;
+using MonogateApp.Api.Repositories;
+using MonogateApp.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<MonogateDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
         .UseSnakeCaseNamingConvention());
+
+builder.Services.AddScoped<IAppUserRepository, AppUserRepository>();
+builder.Services.AddScoped<IAppUserService, AppUserService>();
 
 var app = builder.Build();
 

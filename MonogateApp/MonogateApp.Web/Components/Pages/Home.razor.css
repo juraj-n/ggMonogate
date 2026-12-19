@@ -1,0 +1,27 @@
+﻿.home {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+    padding-top: 5%;
+}
+
+.home h2 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--color-ink-soft);
+}
+
+.home h1 {
+    margin: 0 0 24px;
+    font-size: 96px;
+    line-height: 1;
+    color: var(--color-ink);
+    text-shadow: 4px 4px 0 var(--color-sand);
+}
+
+.home p {
+    margin: 0 0 16px;
+    font-size: 24px;
+    color: var(--color-ink-soft);
+}

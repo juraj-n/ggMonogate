@@ -1,10 +1,18 @@
 using MonogateApp.Web.Components;
+using MonogateApp.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+builder.Services.AddHttpClient("Api", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!);
+});
+
+builder.Services.AddScoped<CurrentUserService>();
 
 var app = builder.Build();
 

@@ -1,0 +1,64 @@
+﻿@page "/signin"
+@layout EmptyLayout
+@inject NavigationManager Navigation
+@inject IHttpClientFactory HttpClientFactory
+@using MonogateApp.Shared.Dtos
+@inject CurrentUserService CurrentUser
+@using MonogateApp.Web.Services
+
+<PageTitle>Monogate - Sign In</PageTitle>
+
+<div class="signin-page">
+    <div class="pixel-panel signin-panel">
+        <img class="signin-logo" src="other/Logo.png" alt="Monogate logo" />
+
+        <input class="pixel-input" type="text" placeholder="Username" @bind="_model.Username" />
+        <input class="pixel-input" type="password" placeholder="Password" @bind="_model.Password" />
+        <input class="pixel-input" type="password" placeholder="Repeat Password" @bind="_model.RepeatPassword" />
+
+        <p class="signin-error @(_errorMessage is null ? "" : "signin-error--visible")">
+            @(_errorMessage ?? "\u00A0")
+        </p>
+
+        <div class="signin-buttons">
+            <button class="pixel-button" type="button" @onclick="SubmitAsync">Sign In</button>
+            <button class="pixel-button" type="button" @onclick="GoToLogin">Log In</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly RegisterRequestDto _model = new();
+    private string? _errorMessage;
+
+    private void GoToLogin()
+    {
+        Navigation.NavigateTo("/login");
+    }
+
+    private async Task SubmitAsync()
+    {
+        _errorMessage = null;
+
+        try
+        {
+            HttpClient client = HttpClientFactory.CreateClient("Api");
+            HttpResponseMessage response = await client.PostAsJsonAsync("api/users/register", _model);
+
+            if (response.IsSuccessStatusCode)
+            {
+                UserDto? user = await response.Content.ReadFromJsonAsync<UserDto>();
+                await CurrentUser.SignInAsync(user!);
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            string message = await response.Content.ReadAsStringAsync();
+            _errorMessage = string.IsNullOrWhiteSpace(message) ? "Something went wrong." : message;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Server is not reachable.";
+        }
+    }
+}

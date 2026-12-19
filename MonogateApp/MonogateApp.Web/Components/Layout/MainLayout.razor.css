@@ -12,9 +12,46 @@
     z-index: 1000;
 }
 
-    #blazor-error-ui .dismiss {
-        cursor: pointer;
-        position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
-    }
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+.topbar {
+    box-sizing: border-box;
+    width: 100%;
+    height: calc(var(--ui-scale) * 28px);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+}
+
+.topbar-nav {
+    display: flex;
+    gap: 12px;
+}
+
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    justify-self: end;
+}
+
+.topbar-username {
+    font-size: 16px;
+    color: var(--color-ink);
+}
+
+.topbar .pixel-button {
+    height: calc(var(--ui-scale) * 16px);
+    padding: 0 1.5rem;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.content {
+    padding: 24px;
+}

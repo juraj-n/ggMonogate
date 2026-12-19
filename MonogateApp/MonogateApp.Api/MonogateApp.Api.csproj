@@ -21,8 +21,4 @@
     <ProjectReference Include="..\MonogateApp.Shared\MonogateApp.Shared.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
 </Project>

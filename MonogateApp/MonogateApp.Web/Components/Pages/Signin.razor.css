@@ -1,0 +1,55 @@
+﻿.signin-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.signin-panel {
+    width: min(480px, 90vw);
+    min-height: min(480px, 90vh);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1.5rem 2rem;
+}
+
+.signin-logo {
+    max-width: 100%;
+    max-height: 22vh;
+    min-height: 0;
+    object-fit: contain;
+    align-self: center;
+    image-rendering: pixelated;
+}
+
+.signin-error {
+    margin: 0;
+    text-align: center;
+    font-size: 24px;
+    color: var(--color-danger);
+    visibility: hidden;
+}
+
+.signin-error--visible {
+    visibility: visible;
+}
+
+.signin-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.signin-buttons .pixel-button {
+    flex: 1;
+}
+
+.pixel-input:focus {
+    border-image-source: url("components/TextFieldFocused.png");
+}
+
+.pixel-button:active {
+    border-image-source: url("components/ButtonPressed.png");
+}

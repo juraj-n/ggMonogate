@@ -1,0 +1,64 @@
+﻿@page "/login"
+@layout EmptyLayout
+@inject NavigationManager Navigation
+@inject IHttpClientFactory HttpClientFactory
+@inject CurrentUserService CurrentUser
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Services
+
+<PageTitle>Monogate - Log In</PageTitle>
+
+<div class="login-page">
+    <div class="pixel-panel login-panel">
+        <img class="login-logo" src="other/Logo.png" alt="Monogate logo" />
+
+        <input class="pixel-input" type="text" placeholder="Username" @bind="_model.Username" />
+        <input class="pixel-input" type="password" placeholder="Password" @bind="_model.Password" />
+
+        <p class="login-error @(_errorMessage is null ? "" : "login-error--visible")">
+            @(_errorMessage ?? "\u00A0")
+        </p>
+
+        <div class="login-buttons">
+            <button class="pixel-button" type="button" @onclick="SubmitAsync">Log In</button>
+            <button class="pixel-button" type="button" @onclick="GoToSignIn">Sign In</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly LoginRequestDto _model = new();
+    private string? _errorMessage;
+
+    private void GoToSignIn()
+    {
+        Navigation.NavigateTo("/signin");
+    }
+
+    private async Task SubmitAsync()
+    {
+        _errorMessage = null;
+
+        try
+        {
+            HttpClient client = HttpClientFactory.CreateClient("Api");
+            HttpResponseMessage response = await client.PostAsJsonAsync("api/users/login", _model);
+
+            if (response.IsSuccessStatusCode)
+            {
+                UserDto? user = await response.Content.ReadFromJsonAsync<UserDto>();
+                await CurrentUser.SignInAsync(user!);
+                Navigation.NavigateTo("/");
+                return;
+            }
+
+            _errorMessage = response.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                ? await response.Content.ReadAsStringAsync()
+                : "Something went wrong.";
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage = "Server is not reachable.";
+        }
+    }
+}

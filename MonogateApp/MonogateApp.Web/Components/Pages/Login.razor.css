@@ -1,0 +1,52 @@
+﻿.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-panel {
+    width: min(480px, 90vw);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 1.5rem 2rem;
+}
+
+.login-logo {
+    max-width: 50%;
+    height: 50%;
+    align-self: center;
+    image-rendering: pixelated;
+}
+
+.login-error {
+    margin: 0;
+    text-align: center;
+    font-size: 24px;
+    color: var(--color-danger);
+    visibility: hidden;
+}
+
+.login-error--visible {
+    visibility: visible;
+}
+
+.login-buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+.login-buttons .pixel-button {
+    flex: 1;
+}
+
+.pixel-input:focus {
+    border-image-source: url("components/TextFieldFocused.png");
+}
+
+.pixel-button:active {
+    border-image-source: url("components/ButtonPressed.png");
+}
