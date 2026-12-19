@@ -13,10 +13,10 @@ public class RegisterResult
 {
     public RegisterStatus Status { get; private init; }
     public string? ErrorMessage { get; private init; }
-    public UserDto? User { get; private init; }
+    public LoginResponseDto? Response { get; private init; }
 
-    public static RegisterResult Success(UserDto user) =>
-        new() { Status = RegisterStatus.Success, User = user };
+    public static RegisterResult Success(LoginResponseDto response) =>
+        new() { Status = RegisterStatus.Success, Response = response };
 
     public static RegisterResult Invalid(string message) =>
         new() { Status = RegisterStatus.ValidationFailed, ErrorMessage = message };

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using MonogateApp.Web.Components;
 using MonogateApp.Web.Services;
 
@@ -7,9 +8,24 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddHttpClient("Api", client =>
+const string ApiClientName = "Api";
+
+builder.Services.AddHttpClient(ApiClientName);
+
+builder.Services.AddScoped(serviceProvider =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!);
+    var handler = new AuthorizationHeaderHandler(
+    serviceProvider.GetRequiredService<CurrentUserService>(),
+    serviceProvider.GetRequiredService<NavigationManager>())
+    {
+        InnerHandler = serviceProvider.GetRequiredService<IHttpMessageHandlerFactory>()
+        .CreateHandler(ApiClientName)
+    };
+
+    return new HttpClient(handler, disposeHandler: false)
+    {
+        BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!)
+    };
 });
 
 builder.Services.AddScoped<CurrentUserService>();

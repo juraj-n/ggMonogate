@@ -8,7 +8,7 @@ using Npgsql;
 
 namespace MonogateApp.Api.Services;
 
-public class AppUserService(IAppUserRepository repository) : IAppUserService
+public class AppUserService(IAppUserRepository repository, IJwtTokenService tokenService) : IAppUserService
 {
     private const string UsernameLengthMessage = "Username must have 3 to 50 characters.";
     private const string PasswordLengthMessage = "Password must have 8 to 100 characters.";
@@ -16,6 +16,7 @@ public class AppUserService(IAppUserRepository repository) : IAppUserService
     private const string UsernameTakenMessage = "This username is already taken.";
 
     private readonly IAppUserRepository _repository = repository;
+    private readonly IJwtTokenService _tokenService = tokenService;
     private readonly PasswordHasher<AppUser> _hasher = new();
 
     public async Task<RegisterResult> RegisterAsync(RegisterRequestDto request, CancellationToken cancellationToken = default)
@@ -45,7 +46,7 @@ public class AppUserService(IAppUserRepository repository) : IAppUserService
             return RegisterResult.Taken(UsernameTakenMessage);
         }
 
-        return RegisterResult.Success(new UserDto { Id = user.Id, Username = user.Username });
+        return RegisterResult.Success(CreateResponse(user));
     }
 
     public async Task<LoginResult> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken = default)
@@ -63,7 +64,7 @@ public class AppUserService(IAppUserRepository repository) : IAppUserService
 
         return verification == PasswordVerificationResult.Failed
             ? LoginResult.Failed()
-            : LoginResult.Success(new UserDto { Id = user.Id, Username = user.Username });
+            : LoginResult.Success(CreateResponse(user));
     }
 
     private static string? Validate(string username, RegisterRequestDto request)
@@ -85,4 +86,10 @@ public class AppUserService(IAppUserRepository repository) : IAppUserService
 
     private static bool IsUniqueViolation(DbUpdateException ex) =>
         ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
+
+    private LoginResponseDto CreateResponse(AppUser user) => new()
+    {
+        User = new UserDto { Id = user.Id, Username = user.Username },
+        Token = _tokenService.CreateToken(user)
+    };
 }

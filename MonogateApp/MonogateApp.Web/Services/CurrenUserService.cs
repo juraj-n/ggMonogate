@@ -5,21 +5,25 @@ namespace MonogateApp.Web.Services;
 
 public class CurrentUserService(ProtectedLocalStorage storage)
 {
-    private const string StorageKey = "current-user";
+    private const string StorageKey = "session";
 
-    public UserDto? User { get; private set; }
+    private LoginResponseDto? _session;
 
-    public bool IsLoggedIn => User is not null;
+    public UserDto? User => _session?.User;
 
-    public async Task SignInAsync(UserDto user)
+    public string? Token => _session?.Token;
+
+    public bool IsLoggedIn => _session is not null;
+
+    public async Task SignInAsync(LoginResponseDto session)
     {
-        User = user;
-        await storage.SetAsync(StorageKey, user);
+        _session = session;
+        await storage.SetAsync(StorageKey, session);
     }
 
     public async Task SignOutAsync()
     {
-        User = null;
+        _session = null;
         await storage.DeleteAsync(StorageKey);
     }
 
@@ -27,12 +31,13 @@ public class CurrentUserService(ProtectedLocalStorage storage)
     {
         try
         {
-            ProtectedBrowserStorageResult<UserDto> result = await storage.GetAsync<UserDto>(StorageKey);
-            User = result.Success ? result.Value : null;
+            ProtectedBrowserStorageResult<LoginResponseDto> result =
+                await storage.GetAsync<LoginResponseDto>(StorageKey);
+            _session = result.Success ? result.Value : null;
         }
         catch (InvalidOperationException)
         {
-            User = null;
+            _session = null;
         }
     }
 }

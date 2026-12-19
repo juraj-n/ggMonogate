@@ -1,7 +1,7 @@
 ﻿@page "/signin"
 @layout EmptyLayout
 @inject NavigationManager Navigation
-@inject IHttpClientFactory HttpClientFactory
+@inject HttpClient Http
 @using MonogateApp.Shared.Dtos
 @inject CurrentUserService CurrentUser
 @using MonogateApp.Web.Services
@@ -42,13 +42,12 @@
 
         try
         {
-            HttpClient client = HttpClientFactory.CreateClient("Api");
-            HttpResponseMessage response = await client.PostAsJsonAsync("api/users/register", _model);
+            HttpResponseMessage response = await Http.PostAsJsonAsync("api/users/register", _model);
 
             if (response.IsSuccessStatusCode)
             {
-                UserDto? user = await response.Content.ReadFromJsonAsync<UserDto>();
-                await CurrentUser.SignInAsync(user!);
+                LoginResponseDto? session = await response.Content.ReadFromJsonAsync<LoginResponseDto>();
+                await CurrentUser.SignInAsync(session!);
                 Navigation.NavigateTo("/");
                 return;
             }
