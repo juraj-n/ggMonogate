@@ -22,6 +22,16 @@
     --ui-border: calc(var(--ui-slice) * var(--ui-scale) * 1px);
 }
 
+@media (max-width: 768px) {
+    :root {
+        --ui-scale: 2;
+    }
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
 html, body {
     margin: 0;
     background-color: var(--color-paper);
@@ -72,7 +82,6 @@ h1:focus {
 }
 
 .pixel-input {
-    box-sizing: border-box;
     border: var(--ui-border) solid transparent;
     border-image-source: url("components/TextFieldNormal.png");
     border-image-slice: var(--ui-slice) fill;
@@ -81,13 +90,12 @@ h1:focus {
     image-rendering: pixelated;
     background: none;
     padding: 0.5rem 0.75rem;
-    font-size: 24px;
+    font-size: clamp(1rem, 2.5vw, 1.5rem);
     color: var(--color-ink);
     outline: none;
 }
 
 .pixel-button {
-    box-sizing: border-box;
     border: var(--ui-border) solid transparent;
     border-image-source: url("components/ButtonNormal.png");
     border-image-slice: var(--ui-slice) fill;
@@ -95,10 +103,11 @@ h1:focus {
     border-image-repeat: stretch;
     image-rendering: pixelated;
     background: none;
-    padding: 0.5rem 1.5rem;
-    font-size: 24px;
+    padding: clamp(0.35rem, 1vw, 0.5rem) clamp(0.75rem, 2vw, 1.5rem);
+    font-size: clamp(0.95rem, 2vw, 1.5rem);
     color: var(--color-ink);
     cursor: pointer;
+    white-space: nowrap;
 }
 
 .pixel-button:disabled {
