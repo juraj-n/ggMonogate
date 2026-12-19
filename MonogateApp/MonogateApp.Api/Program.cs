@@ -24,4 +24,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+await app.ApplyMigrationsAsync();
+
 app.Run();
