@@ -49,7 +49,3 @@
 .pixel-input:focus {
     border-image-source: url("components/TextFieldFocused.png");
 }
-
-.pixel-button:active {
-    border-image-source: url("components/ButtonPressed.png");
-}

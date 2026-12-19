@@ -100,3 +100,13 @@ h1:focus {
     color: var(--color-ink);
     cursor: pointer;
 }
+
+.pixel-button:disabled {
+    border-image-source: url("components/ButtonDisabled.png");
+    color: var(--color-stone);
+    cursor: default;
+}
+
+.pixel-button:active:not(:disabled) {
+    border-image-source: url("components/ButtonPressed.png");
+}

@@ -1,4 +1,5 @@
-﻿@inherits LayoutComponentBase
+﻿@implements IDisposable
+@inherits LayoutComponentBase
 @using MonogateApp.Web.Services
 @inject CurrentUserService CurrentUser
 @inject NavigationManager Navigation
@@ -7,9 +8,14 @@
     <div></div>
 
     <nav class="topbar-nav">
-        <button class="pixel-button" type="button">CHARACTERS</button>
-        <button class="pixel-button" type="button">JOINED CAMPAIGNS</button>
-        <button class="pixel-button" type="button">MY CAMPAIGNS</button>
+        @foreach (var item in navItems)
+        {
+            <button class="pixel-button" type="button"
+                    disabled="@IsCurrentPage(item.Path)"
+                    @onclick="() => Navigation.NavigateTo(item.Path)">
+                @item.Label
+            </button>
+        }
     </nav>
 
     <div class="topbar-user">
@@ -23,6 +29,39 @@
 </main>
 
 @code {
+    private const string CharactersPath = "characters";
+    private const string JoinedCampaignsPath = "joined-campaigns";
+    private const string MyCampaignsPath = "my-campaigns";
+
+    private static readonly (string Label, string Path)[] navItems =
+    [
+        ("CHARACTERS", CharactersPath),
+        ("JOINED CAMPAIGNS", JoinedCampaignsPath),
+        ("MY CAMPAIGNS", MyCampaignsPath)
+    ];
+
+    private bool isLoaded;
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += HandleLocationChanged;
+    }
+
+    private bool IsCurrentPage(string path)
+    {
+        return new Uri(Navigation.Uri).AbsolutePath.Trim('/') == path;
+    }
+
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= HandleLocationChanged;
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
