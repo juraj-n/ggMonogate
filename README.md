@@ -365,3 +365,10 @@ Because the class is calculated, it can change when the DM gives the player new 
 - Max Mana must be at least the Mana cost of the most expensive Spell card in the deck.
 
 ----
+
+## Creating new Content
+
+### Cards
+
+1. Add new card constant to Shared.Constants.CardIds
+2. Add new seed data about the Card that is being created to Api.Data.Seeds.CardSeed
