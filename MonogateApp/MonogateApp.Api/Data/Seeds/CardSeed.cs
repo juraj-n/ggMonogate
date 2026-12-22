@@ -1,0 +1,150 @@
+﻿using Microsoft.EntityFrameworkCore;
+using MonogateApp.Api.Data.Entities;
+using MonogateApp.Shared.Constants;
+using MonogateApp.Shared.Enums;
+
+namespace MonogateApp.Api.Data.Seed;
+
+public static class CardSeed
+{
+    public static void Apply(ModelBuilder modelBuilder)
+    {
+        SeedTraitCards(modelBuilder);
+        SeedArmorCards(modelBuilder);
+        SeedWeaponCards(modelBuilder);
+        SeedSpellCards(modelBuilder);
+        SeedConsumableCards(modelBuilder);
+    }
+
+    private static void SeedTraitCards(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<TraitCard>().HasData(
+            new TraitCard
+            {
+                Id = CardIds.Darkvision,
+                Name = "Darkvision",
+                Description = "You can see in the dark as if it were dim light, in shades of gray."
+            },
+            new TraitCard
+            {
+                Id = CardIds.ClearMind,
+                Name = "Clear Mind",
+                Description = "You have advantage against charm or sleep magic."
+            },
+            new TraitCard
+            {
+                Id = CardIds.SecondWind,
+                Name = "Second Wind",
+                Description = "Regain 1d6 + level HP.",
+                ActionCost = ActionCost.BonusAction,
+                UsageLimit = UsageLimit.ShortRest
+            },
+            new TraitCard
+            {
+                Id = CardIds.Venomproof,
+                Name = "Venomproof",
+                Description = "Toxins and venoms hold no power over you. You advantage agains poison effects."
+            });
+    }
+
+    private static void SeedArmorCards(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ArmorCard>().HasData(
+            new ArmorCard
+            {
+                Id = CardIds.LeatherArmor,
+                Name = "Leather Armor",
+                ArmorType = ArmorType.Light,
+                ArmorClassModifier = 2,
+                Material = "Leather"
+            },
+            new ArmorCard
+            {
+                Id = CardIds.ScaleMailArmor,
+                Name = "Scale Mail Armor",
+                ArmorType = ArmorType.Medium,
+                ArmorClassModifier = 4,
+                Material = "Metals"
+            },
+            new ArmorCard
+            {
+                Id = CardIds.PlateArmor,
+                Name = "Plate Armor",
+                ArmorType = ArmorType.Heavy,
+                ArmorClassModifier = 6,
+                Material = "Metals"
+            });
+    }
+
+    private static void SeedWeaponCards(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<WeaponCard>().HasData(
+            new WeaponCard
+            {
+                Id = CardIds.ShortSword,
+                Name = "Short Sword",
+                Description = "Deals 1d6 slashing damage.",
+                ActionCost = ActionCost.Action,
+                WeaponType = WeaponType.Simple,
+                WeaponRange = WeaponRange.Melee,
+                OnHitBonus = "STR; +1"
+            },
+            new WeaponCard
+            {
+                Id = CardIds.ShortBow,
+                Name = "Short Bow",
+                Description = "Deals 1d6 piercing damage.",
+                ActionCost = ActionCost.Action,
+                WeaponType = WeaponType.Simple,
+                WeaponRange = WeaponRange.Ranged,
+                OnHitBonus = "AGL; +1",
+                RangeMeters = 5,
+                MaxRangeMeters = 10
+            });
+    }
+
+    private static void SeedSpellCards(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<SpellCard>().HasData(
+            new SpellCard
+            {
+                Id = CardIds.FireBolt,
+                Name = "Fire Bolt",
+                Description = "Deals 2d6 fire damage.",
+                ActionCost = ActionCost.Action,
+                ManaCost = 1,
+                OnHitBonus = "WIS"
+            },
+            new SpellCard
+            {
+                Id = CardIds.DetectMagic,
+                Name = "Detect Magic",
+                Description = "Ritual. If it succeeds, you sense magic around you.",
+                ActionCost = ActionCost.Action,
+                ManaCost = 0,
+                CastingTimeRounds = 20,
+                DurationRounds = 300
+            });
+    }
+
+    private static void SeedConsumableCards(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<ConsumableCard>().HasData(
+            new ConsumableCard
+            {
+                Id = CardIds.SmallHealthPotion,
+                Name = "Small Health Potion",
+                Description = "Heals 1d4 + level HP.",
+                ActionCost = ActionCost.BonusAction,
+                UsageLimit = UsageLimit.SingleTime
+            },
+            new ConsumableCard
+            {
+                Id = CardIds.MediumHealthPotion,
+                Name = "Medium Health Potion",
+                Description = "Heals 1d6 + level HP.",
+                ActionCost = ActionCost.BonusAction,
+                UsageLimit = UsageLimit.SingleTime
+            });
+    }
+}

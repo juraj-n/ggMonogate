@@ -136,6 +136,41 @@ namespace MonogateApp.Api.Migrations
                     b.ToTable("card", (string)null);
 
                     b.HasDiscriminator().HasValue("Armor");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 5,
+                            ActionCost = "None",
+                            Description = "",
+                            Name = "Leather Armor",
+                            UsageLimit = "Unlimited",
+                            ArmorClassModifier = 2,
+                            ArmorType = "Light",
+                            Material = "Leather"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ActionCost = "None",
+                            Description = "",
+                            Name = "Scale Mail Armor",
+                            UsageLimit = "Unlimited",
+                            ArmorClassModifier = 4,
+                            ArmorType = "Medium",
+                            Material = "Metals"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ActionCost = "None",
+                            Description = "",
+                            Name = "Plate Armor",
+                            UsageLimit = "Unlimited",
+                            ArmorClassModifier = 6,
+                            ArmorType = "Heavy",
+                            Material = "Metals"
+                        });
                 });
 
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.ConsumableCard", b =>
@@ -145,6 +180,24 @@ namespace MonogateApp.Api.Migrations
                     b.ToTable("card", (string)null);
 
                     b.HasDiscriminator().HasValue("Consumable");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 12,
+                            ActionCost = "BonusAction",
+                            Description = "Heals 1d4 + level HP.",
+                            Name = "Small Health Potion",
+                            UsageLimit = "SingleTime"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            ActionCost = "BonusAction",
+                            Description = "Heals 1d6 + level HP.",
+                            Name = "Medium Health Potion",
+                            UsageLimit = "SingleTime"
+                        });
                 });
 
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.LootCard", b =>
@@ -184,6 +237,31 @@ namespace MonogateApp.Api.Migrations
                     b.ToTable("card", (string)null);
 
                     b.HasDiscriminator().HasValue("Spell");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 10,
+                            ActionCost = "Action",
+                            Description = "Deals 2d6 fire damage.",
+                            Name = "Fire Bolt",
+                            UsageLimit = "Unlimited",
+                            CastingTimeRounds = 1,
+                            DurationRounds = 0,
+                            ManaCost = 1,
+                            OnHitBonus = "WIS"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            ActionCost = "Action",
+                            Description = "Ritual. If it succeeds, you sense magic around you.",
+                            Name = "Detect Magic",
+                            UsageLimit = "Unlimited",
+                            CastingTimeRounds = 20,
+                            DurationRounds = 300,
+                            ManaCost = 0
+                        });
                 });
 
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.TraitCard", b =>
@@ -193,6 +271,40 @@ namespace MonogateApp.Api.Migrations
                     b.ToTable("card", (string)null);
 
                     b.HasDiscriminator().HasValue("Trait");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ActionCost = "None",
+                            Description = "You can see in the dark as if it were dim light, in shades of gray.",
+                            Name = "Darkvision",
+                            UsageLimit = "Unlimited"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ActionCost = "None",
+                            Description = "You have advantage against charm or sleep magic.",
+                            Name = "Clear Mind",
+                            UsageLimit = "Unlimited"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ActionCost = "BonusAction",
+                            Description = "Regain 1d6 + level HP.",
+                            Name = "Second Wind",
+                            UsageLimit = "ShortRest"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ActionCost = "None",
+                            Description = "Toxins and venoms hold no power over you. You advantage agains poison effects.",
+                            Name = "Venomproof",
+                            UsageLimit = "Unlimited"
+                        });
                 });
 
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.TrinketCard", b =>
@@ -237,6 +349,32 @@ namespace MonogateApp.Api.Migrations
                     b.ToTable("card", (string)null);
 
                     b.HasDiscriminator().HasValue("Weapon");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 8,
+                            ActionCost = "Action",
+                            Description = "Deals 1d6 slashing damage.",
+                            Name = "Short Sword",
+                            UsageLimit = "Unlimited",
+                            OnHitBonus = "STR; +1",
+                            WeaponRange = "Melee",
+                            WeaponType = "Simple"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            ActionCost = "Action",
+                            Description = "Deals 1d6 piercing damage.",
+                            Name = "Short Bow",
+                            UsageLimit = "Unlimited",
+                            MaxRangeMeters = 10,
+                            OnHitBonus = "AGL; +1",
+                            RangeMeters = 5,
+                            WeaponRange = "Ranged",
+                            WeaponType = "Simple"
+                        });
                 });
 #pragma warning restore 612, 618
         }

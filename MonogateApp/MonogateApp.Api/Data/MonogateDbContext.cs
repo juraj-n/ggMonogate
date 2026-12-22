@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MonogateApp.Api.Data.Entities;
+using MonogateApp.Api.Data.Seed;
 using MonogateApp.Shared.Validation;
 
 namespace MonogateApp.Api.Data;
@@ -62,5 +63,7 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
 
         modelBuilder.Entity<SpellCard>()
             .Property(s => s.OnHitBonus).HasColumnName(OnHitBonusColumn);
+
+        CardSeed.Apply(modelBuilder);
     }
 }
