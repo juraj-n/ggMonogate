@@ -57,6 +57,187 @@ namespace MonogateApp.Api.Migrations
 
                     b.ToTable("app_user", (string)null);
                 });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Card", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActionCost")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("action_cost");
+
+                    b.Property<string>("CardType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("card_type");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<string>("ImagePath")
+                        .HasColumnType("text")
+                        .HasColumnName("image_path");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("UsageLimit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("usage_limit");
+
+                    b.HasKey("Id")
+                        .HasName("pk_card");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_card_name");
+
+                    b.ToTable("card", (string)null);
+
+                    b.HasDiscriminator<string>("CardType").HasValue("Card");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.ArmorCard", b =>
+                {
+                    b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
+
+                    b.Property<int>("ArmorClassModifier")
+                        .HasColumnType("integer")
+                        .HasColumnName("armor_class_modifier");
+
+                    b.Property<string>("ArmorType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("armor_type");
+
+                    b.Property<string>("Material")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("material");
+
+                    b.ToTable("card", (string)null);
+
+                    b.HasDiscriminator().HasValue("Armor");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.ConsumableCard", b =>
+                {
+                    b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
+
+                    b.ToTable("card", (string)null);
+
+                    b.HasDiscriminator().HasValue("Consumable");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.LootCard", b =>
+                {
+                    b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
+
+                    b.ToTable("card", (string)null);
+
+                    b.HasDiscriminator().HasValue("Loot");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.SpellCard", b =>
+                {
+                    b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
+
+                    b.Property<int>("CastingTimeRounds")
+                        .HasColumnType("integer")
+                        .HasColumnName("casting_time_rounds");
+
+                    b.Property<int>("DurationRounds")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_rounds");
+
+                    b.Property<int>("ManaCost")
+                        .HasColumnType("integer")
+                        .HasColumnName("mana_cost");
+
+                    b.Property<string>("OnHitBonus")
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("text")
+                        .HasColumnName("on_hit_bonus");
+
+                    b.Property<string>("RangeText")
+                        .HasColumnType("text")
+                        .HasColumnName("range_text");
+
+                    b.ToTable("card", (string)null);
+
+                    b.HasDiscriminator().HasValue("Spell");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.TraitCard", b =>
+                {
+                    b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
+
+                    b.ToTable("card", (string)null);
+
+                    b.HasDiscriminator().HasValue("Trait");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.TrinketCard", b =>
+                {
+                    b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
+
+                    b.ToTable("card", (string)null);
+
+                    b.HasDiscriminator().HasValue("Trinket");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.WeaponCard", b =>
+                {
+                    b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
+
+                    b.Property<int?>("MaxRangeMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_range_meters");
+
+                    b.Property<string>("OnHitBonus")
+                        .IsRequired()
+                        .ValueGeneratedOnUpdateSometimes()
+                        .HasColumnType("text")
+                        .HasColumnName("on_hit_bonus");
+
+                    b.Property<int?>("RangeMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("range_meters");
+
+                    b.Property<string>("WeaponRange")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("weapon_range");
+
+                    b.Property<string>("WeaponType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("weapon_type");
+
+                    b.ToTable("card", (string)null);
+
+                    b.HasDiscriminator().HasValue("Weapon");
+                });
 #pragma warning restore 612, 618
         }
     }

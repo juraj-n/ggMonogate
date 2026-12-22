@@ -1,22 +1,66 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MonogateApp.Api.Data.Entities;
+using MonogateApp.Shared.Validation;
 
 namespace MonogateApp.Api.Data;
 
 public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : DbContext(options)
 {
-    private const int UsernameMaxLength = 50;
+    private const int CardNameMaxLength = 100;
+    private const int ShortTextMaxLength = 20;
+    private const string CardTypeColumn = "CardType";
+    private const string OnHitBonusColumn = "on_hit_bonus";
 
     public DbSet<AppUser> AppUsers => Set<AppUser>();
+    public DbSet<Card> Cards => Set<Card>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        ConfigureUsers(modelBuilder);
+        ConfigureCards(modelBuilder);
+    }
+
+    private static void ConfigureUsers(ModelBuilder modelBuilder)
+    {
         modelBuilder.Entity<AppUser>(entity =>
-            {
-                entity.ToTable("app_user");
-                entity.HasIndex(u => u.Username).IsUnique();
-                entity.Property(u => u.Username).HasMaxLength(UsernameMaxLength);
-                entity.Property(u => u.CreatedAt).HasDefaultValueSql("now()");
-            });
+        {
+            entity.ToTable("app_user");
+            entity.HasIndex(u => u.Username).IsUnique();
+            entity.Property(u => u.Username).HasMaxLength(UserRules.UsernameMaxLength);
+            entity.Property(u => u.CreatedAt).HasDefaultValueSql("now()");
+        });
+    }
+    private static void ConfigureCards(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Card>(card =>
+        {
+            card.ToTable("card");
+            card.Property(c => c.Name).HasMaxLength(CardNameMaxLength);
+            card.HasIndex(c => c.Name).IsUnique();
+            card.Property(c => c.ActionCost).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            card.Property(c => c.UsageLimit).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            card.Property<string>(CardTypeColumn).HasMaxLength(ShortTextMaxLength);
+            card.HasDiscriminator<string>(CardTypeColumn)
+                .HasValue<WeaponCard>("Weapon")
+                .HasValue<ArmorCard>("Armor")
+                .HasValue<SpellCard>("Spell")
+                .HasValue<TraitCard>("Trait")
+                .HasValue<TrinketCard>("Trinket")
+                .HasValue<ConsumableCard>("Consumable")
+                .HasValue<LootCard>("Loot");
+        });
+
+        modelBuilder.Entity<WeaponCard>(weapon =>
+        {
+            weapon.Property(w => w.WeaponType).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            weapon.Property(w => w.WeaponRange).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            weapon.Property(w => w.OnHitBonus).HasColumnName(OnHitBonusColumn);
+        });
+
+        modelBuilder.Entity<ArmorCard>()
+            .Property(a => a.ArmorType).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+
+        modelBuilder.Entity<SpellCard>()
+            .Property(s => s.OnHitBonus).HasColumnName(OnHitBonusColumn);
     }
 }

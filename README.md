@@ -323,8 +323,8 @@ The race provides the following:
 
 ### Step 3: Ability Scores
 - The player enters the character's Ability Scores (to STR, AGL, WIS and CHAR).
-1. Roll 1d20 5 times
-2. Add up the highest 4 rolls
+1. Roll 4d6
+2. Add up the highest 3 rolls
 3. Repeate this process 5 times
 4. Discard the smallest sum
 5. Assign 4 remaining values to Ability Scores
