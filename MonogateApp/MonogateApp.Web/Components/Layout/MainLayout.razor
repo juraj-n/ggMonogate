@@ -4,74 +4,146 @@
 @inject CurrentUserService CurrentUser
 @inject NavigationManager Navigation
 
-<header class="pixel-panel topbar">
-    <div></div>
+@if (isLoaded && CurrentUser.IsLoggedIn)
+{
+    <div class="layout">
+        <main class="content">
+            @Body
+        </main>
 
-    <nav class="topbar-nav">
-        @foreach (var item in navItems)
+        <button class="pixel-button burger" type="button"
+                aria-label="Open menu" aria-expanded="@isMenuOpen"
+                @onclick="OpenMenu">
+            <img class="burger-icon" src="icons/MenuIcon.png" alt="Menu" />
+        </button>
+
+        @if (isMenuOpen)
         {
-            <button class="pixel-button" type="button"
-                    disabled="@IsCurrentPage(item.Path)"
-                    @onclick="() => Navigation.NavigateTo(item.Path)">
-                @item.Label
-            </button>
+            <div class="backdrop" @onclick="CloseMenu"></div>
         }
-    </nav>
 
-    <div class="topbar-user">
-        <span class="topbar-username">@CurrentUser.User?.Username</span>
-        <button class="pixel-button" type="button" @onclick="LogOutAsync">LOG OUT</button>
+        <aside class="pixel-panel sidebar @(isMenuOpen ? "sidebar--open" : null)">
+            <div class="sidebar-user">
+                <span class="sidebar-username">@CurrentUser.User?.Username</span>
+                <button class="pixel-button" type="button" @onclick="LogOutAsync">LOG OUT</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                @foreach (var section in navSections)
+                {
+                    <section class="sidebar-section">
+                        <h2 class="sidebar-title">@section.Title</h2>
+                        @foreach (var item in section.Items)
+                        {
+                            <button class="pixel-button" type="button"
+                                    disabled="@IsDisabled(item.Path)"
+                                    @onclick="() => NavigateTo(item.Path)">
+                                @item.Label
+                            </button>
+                        }
+                    </section>
+                }
+            </nav>
+        </aside>
     </div>
-</header>
+}
 
-<main class="content">
-    @Body
-</main>
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
 
 @code {
+    private const string LoginPath = "login";
+    private const string CreateCharacterPath = "characters/create";
     private const string CharactersPath = "characters";
     private const string JoinedCampaignsPath = "joined-campaigns";
     private const string MyCampaignsPath = "my-campaigns";
 
-    private static readonly (string Label, string Path)[] navItems =
+    private static readonly (string Title, (string Label, string? Path)[] Items)[] navSections =
     [
-        ("CHARACTERS", CharactersPath),
-        ("JOINED CAMPAIGNS", JoinedCampaignsPath),
-        ("MY CAMPAIGNS", MyCampaignsPath)
+        ("Characters",
+        [
+            ("CREATE CHARACTER", CreateCharacterPath),
+            ("VIEW CHARACTERS", CharactersPath)
+        ]),
+        ("Campaigns",
+        [
+            ("TAKE PART IN CAMPAIGN", null),
+            ("JOINED CAMPAIGNS", JoinedCampaignsPath),
+            ("MY CAMPAIGN", MyCampaignsPath)
+        ])
     ];
+
+    private bool isLoaded;
 
     protected override void OnInitialized()
     {
         Navigation.LocationChanged += HandleLocationChanged;
     }
 
-    private bool IsCurrentPage(string path)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        return new Uri(Navigation.Uri).AbsolutePath.Trim('/') == path;
+        if (!firstRender)
+        {
+            return;
+        }
+
+        await CurrentUser.LoadAsync();
+        isLoaded = true;
+
+        if (!CurrentUser.IsLoggedIn)
+        {
+            Navigation.NavigateTo(LoginPath);
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    private bool isMenuOpen;
+
+    private void OpenMenu()
+    {
+        isMenuOpen = true;
+    }
+
+    private void CloseMenu()
+    {
+        isMenuOpen = false;
+    }
+
+    private bool IsDisabled(string? path)
+    {
+        return path is null || new Uri(Navigation.Uri).AbsolutePath.Trim('/') == path;
+    }
+
+    private void NavigateTo(string? path)
+    {
+        if (path is not null)
+        {
+            Navigation.NavigateTo(path);
+        }
     }
 
     private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        InvokeAsync(StateHasChanged);
-    }
-
-    public void Dispose()
-    {
-        Navigation.LocationChanged -= HandleLocationChanged;
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
+        InvokeAsync(() =>
         {
-            await CurrentUser.LoadAsync();
+            CloseMenu();
             StateHasChanged();
-        }
+        });
     }
 
     private async Task LogOutAsync()
     {
         await CurrentUser.SignOutAsync();
-        Navigation.NavigateTo("/login");
+        Navigation.NavigateTo(LoginPath);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= HandleLocationChanged;
     }
 }
