@@ -3,7 +3,7 @@ using MonogateApp.Api.Data.Entities;
 using MonogateApp.Shared.Constants;
 using MonogateApp.Shared.Enums;
 
-namespace MonogateApp.Api.Data.Seed;
+namespace MonogateApp.Api.Data.Seeds;
 
 public static class CardSeed
 {

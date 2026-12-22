@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MonogateApp.Api.Data.Entities;
-using MonogateApp.Api.Data.Seed;
+using MonogateApp.Api.Data.Seeds;
 using MonogateApp.Shared.Validation;
 
 namespace MonogateApp.Api.Data;
@@ -14,11 +14,13 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
 
     public DbSet<AppUser> AppUsers => Set<AppUser>();
     public DbSet<Card> Cards => Set<Card>();
+    public DbSet<Character> Characters => Set<Character>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ConfigureUsers(modelBuilder);
         ConfigureCards(modelBuilder);
+        ConfigureCharacters(modelBuilder);
     }
 
     private static void ConfigureUsers(ModelBuilder modelBuilder)
@@ -65,5 +67,29 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
             .Property(s => s.OnHitBonus).HasColumnName(OnHitBonusColumn);
 
         CardSeed.Apply(modelBuilder);
+    }
+    private static void ConfigureCharacters(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Character>(character =>
+        {
+            character.ToTable("character");
+            character.Property(c => c.Name).HasMaxLength(CharacterRules.NameMaxLength);
+            character.Property(c => c.Race).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            character.Property(c => c.MeleeProficiency).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            character.Property(c => c.RangedProficiency).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            character.Property(c => c.ArmorProficiency).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            character.PrimitiveCollection(c => c.Languages).ElementType().HasConversion<string>();
+            character.Property(c => c.HitDice).HasMaxLength(ShortTextMaxLength);
+            character.Property(c => c.CreatedAt).HasDefaultValueSql("now()");
+            character.HasOne(c => c.Owner).WithMany().HasForeignKey(c => c.OwnerUserId);
+        });
+
+        modelBuilder.Entity<CharacterCard>(characterCard =>
+        {
+            characterCard.ToTable("character_card");
+            characterCard.HasOne(cc => cc.Card).WithMany()
+                .HasForeignKey(cc => cc.CardId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }

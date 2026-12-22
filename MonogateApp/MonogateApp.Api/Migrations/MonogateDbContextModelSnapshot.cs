@@ -114,6 +114,152 @@ namespace MonogateApp.Api.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Character", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Agility")
+                        .HasColumnType("integer")
+                        .HasColumnName("agility");
+
+                    b.Property<string>("ArmorProficiency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("armor_proficiency");
+
+                    b.Property<int>("Charisma")
+                        .HasColumnType("integer")
+                        .HasColumnName("charisma");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("CurrentHp")
+                        .HasColumnType("integer")
+                        .HasColumnName("current_hp");
+
+                    b.Property<int>("CurrentMana")
+                        .HasColumnType("integer")
+                        .HasColumnName("current_mana");
+
+                    b.Property<string>("HitDice")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("hit_dice");
+
+                    b.Property<string>("ImagePath")
+                        .HasColumnType("text")
+                        .HasColumnName("image_path");
+
+                    b.PrimitiveCollection<string[]>("Languages")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("languages");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer")
+                        .HasColumnName("level");
+
+                    b.Property<int>("MaxHp")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_hp");
+
+                    b.Property<string>("MeleeProficiency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("melee_proficiency");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OwnerUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_user_id");
+
+                    b.Property<string>("Race")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("race");
+
+                    b.Property<string>("RangedProficiency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("ranged_proficiency");
+
+                    b.Property<int>("ShieldHp")
+                        .HasColumnType("integer")
+                        .HasColumnName("shield_hp");
+
+                    b.Property<int>("SpeedMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("speed_meters");
+
+                    b.Property<int>("Strength")
+                        .HasColumnType("integer")
+                        .HasColumnName("strength");
+
+                    b.Property<int>("TemporaryHp")
+                        .HasColumnType("integer")
+                        .HasColumnName("temporary_hp");
+
+                    b.Property<int>("Wisdom")
+                        .HasColumnType("integer")
+                        .HasColumnName("wisdom");
+
+                    b.HasKey("Id")
+                        .HasName("pk_character");
+
+                    b.HasIndex("OwnerUserId")
+                        .HasDatabaseName("ix_character_owner_user_id");
+
+                    b.ToTable("character", (string)null);
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.CharacterCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CardId")
+                        .HasColumnType("integer")
+                        .HasColumnName("card_id");
+
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("character_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_character_card");
+
+                    b.HasIndex("CardId")
+                        .HasDatabaseName("ix_character_card_card_id");
+
+                    b.HasIndex("CharacterId")
+                        .HasDatabaseName("ix_character_card_character_id");
+
+                    b.ToTable("character_card", (string)null);
+                });
+
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.ArmorCard", b =>
                 {
                     b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
@@ -375,6 +521,42 @@ namespace MonogateApp.Api.Migrations
                             WeaponRange = "Ranged",
                             WeaponType = "Simple"
                         });
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Character", b =>
+                {
+                    b.HasOne("MonogateApp.Api.Data.Entities.AppUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_character_app_user_owner_user_id");
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.CharacterCard", b =>
+                {
+                    b.HasOne("MonogateApp.Api.Data.Entities.Card", "Card")
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_character_card_cards_card_id");
+
+                    b.HasOne("MonogateApp.Api.Data.Entities.Character", null)
+                        .WithMany("Cards")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_character_card_characters_character_id");
+
+                    b.Navigation("Card");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Character", b =>
+                {
+                    b.Navigation("Cards");
                 });
 #pragma warning restore 612, 618
         }
