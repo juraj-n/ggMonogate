@@ -1,0 +1,12 @@
+﻿.ability-row {
+    display: grid;
+    grid-template-columns: 120px 120px 1fr;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.ability-row input {
+    width: 100%;
+    box-sizing: border-box;
+}

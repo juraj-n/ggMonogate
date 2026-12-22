@@ -1,5 +1,149 @@
 ﻿@page "/characters/create"
+@using MonogateApp.Web.Components.Characters
+@using MonogateApp.Shared.Definitions
+@using MonogateApp.Shared.Enums
+@using MonogateApp.Shared.Validation
+@using System.Net
+@using MonogateApp.Shared.Dtos
+@inject HttpClient Http
+@inject NavigationManager Navigation
 
-<PageTitle>Create Character</PageTitle>
+<PageTitle>Monogate - Create Character</PageTitle>
 
-<h1>Create Character</h1>
+<div class="create-character">
+    <h1>Create Character</h1>
+
+    <CreationSection Title="1. Name">
+        <NameInput @bind-Value="name" />
+    </CreationSection>
+
+    @if (IsNameValid)
+    {
+        <CreationSection Title="2. Race">
+            <RacePicker @bind-SelectedRace="selectedRace"
+                        @bind-BonusAbility="bonusAbility"
+                        @bind-SelectedLanguage="selectedLanguage" />
+        </CreationSection>
+    }
+
+    @if (IsRaceValid)
+    {
+        <CreationSection Title="3. Ability Scores">
+            <AbilityScoresInput Scores="abilityScores" Bonuses="RaceBonuses" OnChanged="StateHasChanged" />
+        </CreationSection>
+    }
+
+    @if (IsAbilityValid && selectedRace is Race race)
+    {
+        <CreationSection Title="4. Starting Deck">
+            <DeckPicker Selection="deck" ArmorProficiency="Races.Get(race).ArmorProficiency"
+                        OnChanged="StateHasChanged" />
+        </CreationSection>
+    }
+
+    @if (IsDeckValid)
+    {
+        @if (errorMessage is not null)
+        {
+            <p class="create-error">@errorMessage</p>
+        }
+
+        <button class="pixel-button" disabled="@isSaving" @onclick="SaveAsync">Confirm</button>
+    }
+</div>
+
+@code {
+    <!-- Name -->
+    private string name = string.Empty;
+    private bool IsNameValid => !string.IsNullOrWhiteSpace(name);
+
+    <!-- Race -->
+    private Race? selectedRace;
+    private Ability? bonusAbility;
+    private Language? selectedLanguage;
+
+    private bool IsRaceValid =>
+        IsNameValid
+        && selectedRace is Race race
+        && (Races.Get(race).AbilityBonusChoices.Count == 0 || bonusAbility is not null)
+        && (Races.Get(race).LanguageChoices.Count == 0 || selectedLanguage is not null);
+
+    <!-- Ability Scores -->
+    private readonly Dictionary<Ability, int?> abilityScores = [];
+
+    private IReadOnlyList<Ability> RaceBonuses
+    {
+        get
+        {
+            if (selectedRace is not Race race)
+            {
+                return [];
+            }
+
+            var bonuses = Races.Get(race).AbilityBonuses;
+            return bonusAbility is Ability chosen ? [.. bonuses, chosen] : bonuses;
+        }
+    }
+
+    private bool IsAbilityValid =>
+        IsRaceValid
+        && Enum.GetValues<Ability>().All(a => CharacterRules.IsRolledScoreValid(abilityScores.GetValueOrDefault(a)));
+
+    <!-- Deck -->
+    private readonly DeckSelection deck = new();
+
+    private bool IsDeckValid =>
+        IsAbilityValid
+        && selectedRace is Race race
+        && deck.Armor?.ArmorType is ArmorType armor
+        && CharacterRules.CanWear(armor, Races.Get(race).ArmorProficiency)
+        && deck.Weapon is not null
+        && deck.FreePicks.Count == CharacterRules.FreePickCount;
+
+    <!-- Confirm -->
+    private const string CharactersApiPath = "api/characters";
+    private const string CharactersPagePath = "characters";
+    private const string SaveErrorMessage = "Something went wrong.";
+    private const string ServerErrorMessage = "Server is not reachable.";
+
+    private bool isSaving;
+    private string? errorMessage;
+
+    private async Task SaveAsync()
+    {
+        isSaving = true;
+        errorMessage = null;
+
+        try
+        {
+            using var response = await Http.PostAsJsonAsync(CharactersApiPath, BuildRequest());
+            if (response.IsSuccessStatusCode)
+            {
+                Navigation.NavigateTo(CharactersPagePath);
+                return;
+            }
+
+            errorMessage = response.StatusCode == HttpStatusCode.BadRequest
+                ? await response.Content.ReadAsStringAsync()
+                : SaveErrorMessage;
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            errorMessage = ServerErrorMessage;
+        }
+
+        isSaving = false;
+    }
+
+    private CreateCharacterRequestDto BuildRequest() => new()
+    {
+        Name = name,
+        Race = selectedRace!.Value,
+        BonusAbility = bonusAbility,
+        ChosenLanguage = selectedLanguage,
+        AbilityScores = abilityScores.ToDictionary(s => s.Key, s => s.Value!.Value),
+        ArmorCardId = deck.Armor!.Id,
+        WeaponCardId = deck.Weapon!.Id,
+        FreeCardIds = [.. deck.FreePicks.Select(c => c.Id)]
+    };
+}

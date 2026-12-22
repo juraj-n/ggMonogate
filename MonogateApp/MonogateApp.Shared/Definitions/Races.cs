@@ -5,6 +5,7 @@ namespace MonogateApp.Shared.Definitions;
 
 public static class Races
 {
+    public const int AbilityBonusValue = 1;
     private const int DefaultSpeedMeters = 6;
 
     private static readonly RaceDefinition Dwarf = new()

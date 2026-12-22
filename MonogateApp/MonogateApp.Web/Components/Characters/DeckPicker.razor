@@ -1,0 +1,81 @@
+﻿@using MonogateApp.Shared.Dtos
+@using MonogateApp.Shared.Enums
+@using MonogateApp.Shared.Validation
+@inject HttpClient Http
+
+@if (errorMessage is not null)
+{
+    <p>@errorMessage</p>
+}
+
+<h3>Armor</h3>
+<div class="card-row">
+    @foreach (var card in cards.Where(IsWearable))
+    {
+        <CardTile Card="card" IsSelected="@(Selection.Armor?.Id == card.Id)"
+                  OnClick="() => Change(() => Selection.Armor = card)" />
+    }
+</div>
+
+<h3>Weapon</h3>
+<div class="card-row">
+    @foreach (var card in cards.Where(c => c.Type == CardType.Weapon))
+    {
+        <CardTile Card="card" IsSelected="@(Selection.Weapon?.Id == card.Id)"
+                  OnClick="() => Change(() => Selection.Weapon = card)" />
+    }
+</div>
+
+<h3>Free picks (@Selection.FreePicks.Count / @CharacterRules.FreePickCount)</h3>
+<div class="card-row">
+    @foreach (var card in cards.Where(c => CharacterRules.IsFreePickType(c.Type)))
+    {
+        <CardTile Card="card" Disabled="@(!CanAdd(card))"
+                  OnClick="() => Change(() => Selection.FreePicks.Add(card))" />
+    }
+</div>
+
+<h3>Chosen (click to remove)</h3>
+<div class="card-row">
+    @foreach (var card in Selection.FreePicks)
+    {
+        <CardTile Card="card" OnClick="() => Change(() => Selection.FreePicks.Remove(card))" />
+    }
+</div>
+
+@code {
+    private const string StarterCardsPath = "api/cards/starter";
+    private const string LoadErrorMessage = "Cards could not be loaded.";
+
+    private List<CardDto> cards = [];
+    private string? errorMessage;
+
+    [Parameter, EditorRequired] public required DeckSelection Selection { get; set; }
+    [Parameter, EditorRequired] public required ArmorType ArmorProficiency { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            cards = await Http.GetFromJsonAsync<List<CardDto>>(StarterCardsPath) ?? [];
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            errorMessage = LoadErrorMessage;
+        }
+    }
+
+    private bool IsWearable(CardDto card) =>
+        card.ArmorType is ArmorType armor && CharacterRules.CanWear(armor, ArmorProficiency);
+
+    private bool CanAdd(CardDto card) =>
+        Selection.FreePicks.Count < CharacterRules.FreePickCount
+        && (card.Type != CardType.Trait || Selection.FreePicks.All(c => c.Id != card.Id));
+
+    private Task Change(Action change)
+    {
+        change();
+        return OnChanged.InvokeAsync();
+    }
+}

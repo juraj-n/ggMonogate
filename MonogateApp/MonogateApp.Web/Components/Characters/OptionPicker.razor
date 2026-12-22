@@ -1,0 +1,23 @@
+﻿@typeparam TValue where TValue : struct, Enum
+
+<div class="option-picker">
+    @foreach (var option in Options)
+    {
+        <button class="pixel-button"
+                disabled="@(Value.Equals(option))"
+                @onclick="() => ValueChanged.InvokeAsync(option)">
+            @option
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required IReadOnlyList<TValue> Options { get; set; }
+
+    [Parameter]
+    public TValue? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<TValue?> ValueChanged { get; set; }
+}

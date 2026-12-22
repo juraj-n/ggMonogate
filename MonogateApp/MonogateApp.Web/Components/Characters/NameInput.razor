@@ -1,0 +1,18 @@
+﻿@using MonogateApp.Shared.Validation
+
+<input class="pixel-input"
+       placeholder="Character name"
+       maxlength="@CharacterRules.NameMaxLength"
+       value="@Value"
+       @oninput="OnInput" />
+
+@code {
+    [Parameter, EditorRequired]
+    public required string Value { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    private Task OnInput(ChangeEventArgs e) =>
+        ValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty);
+}

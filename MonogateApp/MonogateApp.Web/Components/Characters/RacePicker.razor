@@ -1,0 +1,47 @@
+﻿@using MonogateApp.Shared.Definitions
+@using MonogateApp.Shared.Enums
+
+<OptionPicker TValue="Race" Options="raceOptions" Value="SelectedRace" ValueChanged="OnRaceChanged" />
+
+@if (SelectedRace is Race race)
+{
+    var definition = Races.Get(race);
+
+    <p>Melee: @definition.MeleeProficiency, Ranged: @definition.RangedProficiency, Armor: @definition.ArmorProficiency</p>
+    <p>Languages: @string.Join(", ", definition.Languages), Speed: @definition.SpeedMeters m</p>
+
+    @if (definition.AbilityBonuses.Count > 0)
+    {
+        <p>+@Races.AbilityBonusValue to @string.Join(", ", definition.AbilityBonuses)</p>
+    }
+
+    @if (definition.AbilityBonusChoices.Count > 0)
+    {
+        <p>Choose +@Races.AbilityBonusValue ability bonus:</p>
+        <OptionPicker Options="definition.AbilityBonusChoices" Value="BonusAbility" ValueChanged="BonusAbilityChanged" TValue="Ability" />
+    }
+
+    @if (definition.LanguageChoices.Count > 0)
+    {
+        <p>Choose a language:</p>
+        <OptionPicker Options="definition.LanguageChoices" Value="SelectedLanguage" ValueChanged="SelectedLanguageChanged" TValue="Language" />
+    }
+}
+
+@code {
+    private readonly IReadOnlyList<Race> raceOptions = [.. Races.All.Select(r => r.Race)];
+
+    [Parameter] public Race? SelectedRace { get; set; }
+    [Parameter] public EventCallback<Race?> SelectedRaceChanged { get; set; }
+    [Parameter] public Ability? BonusAbility { get; set; }
+    [Parameter] public EventCallback<Ability?> BonusAbilityChanged { get; set; }
+    [Parameter] public Language? SelectedLanguage { get; set; }
+    [Parameter] public EventCallback<Language?> SelectedLanguageChanged { get; set; }
+
+    private async Task OnRaceChanged(Race? race)
+    {
+        await SelectedRaceChanged.InvokeAsync(race);
+        await BonusAbilityChanged.InvokeAsync(null);
+        await SelectedLanguageChanged.InvokeAsync(null);
+    }
+}

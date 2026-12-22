@@ -1,0 +1,27 @@
+﻿@using MonogateApp.Shared.Dtos
+@using MonogateApp.Shared.Enums
+
+<button class="pixel-button card-tile @(IsSelected ? "card-tile--selected" : null)"
+        disabled="@Disabled" @onclick="OnClick">
+    <img src="@(Card.ImagePath ?? DefaultImagePath)" alt="" />
+    <strong>@Card.Name</strong>
+    <span>@Details</span>
+    <span>@Card.Description</span>
+</button>
+
+@code {
+    private const string DefaultImagePath = "images/cards/default.png";
+
+    [Parameter, EditorRequired] public required CardDto Card { get; set; }
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private string Details => Card.Type switch
+    {
+        CardType.Armor => $"{Card.ArmorType}, AC +{Card.ArmorClassModifier}, {Card.Material}",
+        CardType.Weapon => $"{Card.WeaponType} {Card.WeaponRange}, {Card.OnHitBonus}",
+        CardType.Spell => $"Mana {Card.ManaCost}, {Card.ActionCost}",
+        _ => $"{Card.Type}"
+    };
+}

@@ -1,0 +1,8 @@
+﻿using MonogateApp.Api.Data.Entities;
+
+namespace MonogateApp.Api.Repositories;
+
+public interface ICharacterRepository
+{
+    Task AddAsync(Character character);
+}
