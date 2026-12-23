@@ -1,3 +1,7 @@
 ﻿.creation-section {
-    padding: 16px;
+    padding: 8px;
+}
+
+.creation-section h2 {
+    text-align:center;
 }

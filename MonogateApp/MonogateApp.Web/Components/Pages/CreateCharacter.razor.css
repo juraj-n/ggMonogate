@@ -1,4 +1,8 @@
-﻿.create-character {
+﻿h1 {
+    text-align:center;
+}
+
+.create-character {
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -21,6 +25,9 @@
 
 .name-field {
     flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 .appearance-field {
@@ -33,6 +40,10 @@
 @media (max-width: 767.98px) {
     .name-step {
         flex-direction: column-reverse;
-        align-items: stretch;
+        align-items: center;
+    }
+
+    .name-field {
+        width: 100%;
     }
 }

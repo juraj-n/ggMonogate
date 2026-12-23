@@ -1,12 +1,13 @@
-﻿.ability-row {
-    display: grid;
-    grid-template-columns: 120px 120px 1fr;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
+﻿.ability-scores {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
 }
 
-.ability-row input {
-    width: 100%;
-    box-sizing: border-box;
+@media (max-width: 479.98px) {
+    .ability-scores {
+        --ability-width: 64px;
+        --ability-height: 77px;
+        gap: 4px;
+    }
 }

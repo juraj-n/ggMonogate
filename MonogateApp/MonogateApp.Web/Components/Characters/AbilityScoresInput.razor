@@ -1,38 +1,36 @@
 ﻿@using MonogateApp.Shared.Definitions
 @using MonogateApp.Shared.Enums
 @using MonogateApp.Shared.Validation
+@using MonogateApp.Web.Components.Common
 
-@foreach (var ability in Enum.GetValues<Ability>())
-{
-    <label class="ability-row">
-        <span>@ability</span>
-        <input class="pixel-input" type="number"
-               min="@CharacterRules.MinRolledScore" max="@CharacterRules.MaxRolledScore"
-               value="@Scores.GetValueOrDefault(ability)"
-               @oninput="e => OnInput(ability, e)" />
-        <span>@GetSummary(ability)</span>
-    </label>
-}
+<div class="ability-scores">
+    @foreach (var ability in Enum.GetValues<Ability>())
+    {
+        <AbilityField Ability="ability"
+                      Value="Scores.GetValueOrDefault(ability)"
+                      Total="GetTotal(ability)"
+                      ValueChanged="score => OnScoreChanged(ability, score)" />
+    }
+</div>
 
 @code {
     [Parameter, EditorRequired] public required Dictionary<Ability, int?> Scores { get; set; }
     [Parameter, EditorRequired] public required IReadOnlyList<Ability> Bonuses { get; set; }
     [Parameter] public EventCallback OnChanged { get; set; }
 
-    private Task OnInput(Ability ability, ChangeEventArgs e)
+    private Task OnScoreChanged(Ability ability, int? score)
     {
-        Scores[ability] = int.TryParse(e.Value?.ToString(), out var score) ? score : null;
+        Scores[ability] = score;
         return OnChanged.InvokeAsync();
     }
 
-    private string GetSummary(Ability ability)
+    private int? GetTotal(Ability ability)
     {
         if (Scores.GetValueOrDefault(ability) is not int score || !CharacterRules.IsRolledScoreValid(score))
         {
-            return $"{CharacterRules.MinRolledScore}-{CharacterRules.MaxRolledScore}";
+            return null;
         }
 
-        var total = score + (Bonuses.Contains(ability) ? Races.AbilityBonusValue : 0);
-        return $"Total {total}, modifier {CharacterRules.GetModifier(total):+0;-0;0}";
+        return score + (Bonuses.Contains(ability) ? Races.AbilityBonusValue : 0);
     }
 }

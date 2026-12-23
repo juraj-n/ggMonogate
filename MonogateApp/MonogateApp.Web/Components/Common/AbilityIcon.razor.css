@@ -1,0 +1,42 @@
+﻿.ability-icon {
+    --value-top: 50%;
+    display: block;
+    position: relative;
+    width: var(--ability-width, 80px);
+    height: var(--ability-height, 96px);
+}
+
+    .ability-icon img {
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+    }
+
+.ability-slot {
+    position: absolute;
+    left: 50%;
+    top: var(--value-top);
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+/* Centre of the value inside each icon */
+.ability-icon--strength {
+    --value-left: 60%;
+    --value-top: 55%;
+}
+
+.ability-icon--agility {
+    --value-left: 50%;
+    --value-top: 30%;
+}
+
+.ability-icon--wisdom {
+    --value-left: 35%;
+    --value-top: 30%;
+}
+
+.ability-icon--charisma {
+    --value-left: 35%;
+    --value-top: 40%;
+}

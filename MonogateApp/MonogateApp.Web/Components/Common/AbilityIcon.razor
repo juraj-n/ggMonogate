@@ -1,0 +1,21 @@
+﻿@using MonogateApp.Shared.Enums
+
+<span class="ability-icon ability-icon--@CssName">
+    <img src="@($"components/{FileAbr}Ability.png")" alt="" />
+    <span class="ability-slot">@ChildContent</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public required Ability Ability { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string CssName => Ability.ToString().ToLowerInvariant();
+
+    private string FileAbr => Ability switch
+    {
+        Ability.Strength => "Str",
+        Ability.Agility => "Agl",
+        Ability.Wisdom => "Wis",
+        _ => "Char"
+    };
+}

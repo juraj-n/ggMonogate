@@ -1,0 +1,28 @@
+﻿@using MonogateApp.Shared.Enums
+@using MonogateApp.Shared.Validation
+
+<label class="ability-field @(IsInvalid ? "ability-field--invalid" : null)">
+    <AbilityIcon Ability="Ability">
+        <input class="ability-input" type="number"
+               min="@CharacterRules.MinRolledScore" max="@CharacterRules.MaxRolledScore"
+               value="@Value" @oninput="OnInput" />
+    </AbilityIcon>
+    <span class="ability-total">
+        @if (Total is int total)
+        {
+            @($"{total} ({CharacterRules.GetModifier(total):+0;-0;0})")
+        }
+    </span>
+</label>
+
+@code {
+    private bool IsInvalid => Value is not null && !CharacterRules.IsRolledScoreValid(Value);
+
+    [Parameter, EditorRequired] public required Ability Ability { get; set; }
+    [Parameter] public int? Value { get; set; }
+    [Parameter] public int? Total { get; set; }
+    [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+
+    private Task OnInput(ChangeEventArgs e) =>
+        ValueChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var score) ? score : null);
+}
