@@ -1,0 +1,20 @@
+﻿.appearance-picker {
+    position: relative;
+    cursor: pointer;
+}
+
+.appearance-picker ::deep input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.appearance-picker:focus-within {
+    outline: 3px solid var(--color-focus);
+}
+
+.appearance-error {
+    color: var(--color-danger);
+    text-align: center;
+}

@@ -8,8 +8,10 @@ using MonogateApp.Shared.Validation;
 
 namespace MonogateApp.Api.Services;
 
-public class CharacterService(ICharacterRepository characterRepository, ICardService cardService)
-    : ICharacterService
+public class CharacterService(
+    ICharacterRepository characterRepository,
+    ICardService cardService,
+    IImageStorageService imageStorage) : ICharacterService
 {
     private const string SaveFailed = "Character could not be saved.";
 
@@ -33,6 +35,33 @@ public class CharacterService(ICharacterRepository characterRepository, ICardSer
         }
 
         return new(character.Id, null);
+    }
+
+    public async Task<UploadImageResult> SetImageAsync(int characterId, int ownerUserId, IFormFile file)
+    {
+        var character = await characterRepository.GetOwnedAsync(characterId, ownerUserId);
+        if (character is null)
+        {
+            return UploadImageResult.CharacterNotFound;
+        }
+
+        try
+        {
+            var path = await imageStorage.SaveAsync(file, UploadSettings.CharactersFolder);
+            if (path is null)
+            {
+                return UploadImageResult.InvalidPicture;
+            }
+
+            character.ImagePath = path;
+            await characterRepository.SaveChangesAsync();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or DbUpdateException)
+        {
+            return UploadImageResult.SaveFailed;
+        }
+
+        return UploadImageResult.Success;
     }
 
     private static Character BuildCharacter(

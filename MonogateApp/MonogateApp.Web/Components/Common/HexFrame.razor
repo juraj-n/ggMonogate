@@ -1,0 +1,13 @@
+﻿<div class="hex-frame" style="--hex-scale: @Scale">
+    <img class="hex-picture" src="@(ImagePath ?? DefaultImagePath)" alt="@AltText" />
+    <img class="hex-border" src="@FramePath" alt="" />
+</div>
+
+@code {
+    private const string FramePath = "components/HexFrame.png";
+    private const string DefaultImagePath = "images/characters/default.png";
+
+    [Parameter] public string? ImagePath { get; set; }
+    [Parameter] public string AltText { get; set; } = "Character picture";
+    [Parameter] public int Scale { get; set; } = 3;
+}

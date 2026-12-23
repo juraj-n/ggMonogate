@@ -1,0 +1,55 @@
+﻿@using MonogateApp.Shared.Validation
+@using MonogateApp.Web.Components.Common
+
+<label class="appearance-picker" title="Choose a picture">
+    <HexFrame ImagePath="@Picture?.PreviewUrl" />
+    <InputFile OnChange="OnFileSelected" accept=".png,.jpg,.jpeg" />
+</label>
+
+@if (errorMessage is not null)
+{
+    <span class="appearance-error">@errorMessage</span>
+}
+
+@code {
+    private const string WrongTypeMessage = "Only PNG and JPG pictures are allowed.";
+    private const string TooLargeMessage = "The picture can have at most 2 MB.";
+    private const string ReadFailedMessage = "The picture could not be loaded.";
+
+    private string? errorMessage;
+
+    [Parameter] public SelectedPicture? Picture { get; set; }
+    [Parameter] public EventCallback<SelectedPicture?> PictureChanged { get; set; }
+
+    private async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        errorMessage = GetError(file);
+        if (errorMessage is not null)
+        {
+            return;
+        }
+
+        try
+        {
+            await using var stream = file.OpenReadStream(ImageRules.MaxSizeBytes);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            await PictureChanged.InvokeAsync(new(file.Name, file.ContentType, memory.ToArray()));
+        }
+        catch (Exception ex) when (ex is IOException or JSException or OperationCanceledException)
+        {
+            errorMessage = ReadFailedMessage;
+        }
+    }
+
+    private static string? GetError(IBrowserFile file)
+    {
+        if (!ImageRules.ContentTypes.Contains(file.ContentType))
+        {
+            return WrongTypeMessage;
+        }
+
+        return file.Size > ImageRules.MaxSizeBytes ? TooLargeMessage : null;
+    }
+}

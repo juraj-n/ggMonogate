@@ -56,6 +56,9 @@ builder.Services.AddScoped<ICardService, CardService>();
 builder.Services.AddScoped<ICharacterRepository, CharacterRepository>();
 builder.Services.AddScoped<ICharacterService, CharacterService>();
 
+builder.Services.Configure<UploadSettings>(builder.Configuration.GetSection(UploadSettings.SectionName));
+builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

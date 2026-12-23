@@ -29,8 +29,11 @@ services:
     environment:
       ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       Jwt__Key: ${JWT_KEY}
+      Uploads__RootPath: uploads
     ports:
       - "5000:8080"
+    volumes:
+      - ./uploads:/app/uploads
       
   web:
     build:
@@ -44,6 +47,8 @@ services:
       - "5001:8080"
     environment:
       ApiBaseUrl: "http://api:8080"
+    volumes:
+      - ./uploads:/app/uploads:ro
 
 volumes:
   db-data:

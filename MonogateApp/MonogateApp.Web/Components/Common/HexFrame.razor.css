@@ -1,0 +1,18 @@
+﻿.hex-frame {
+    position: relative;
+    width: calc(var(--hex-scale) * 56px);
+    height: calc(var(--hex-scale) * 64px);
+}
+
+    .hex-frame img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        image-rendering: pixelated;
+    }
+
+.hex-picture {
+    object-fit: cover;
+    clip-path: polygon(50% 3%, 97% 26%, 97% 74%, 50% 97%, 3% 74%, 3% 26%);
+}

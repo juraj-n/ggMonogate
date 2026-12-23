@@ -3,8 +3,9 @@
 @using MonogateApp.Shared.Definitions
 @using MonogateApp.Shared.Enums
 @using MonogateApp.Shared.Validation
-@using System.Net
 @using MonogateApp.Shared.Dtos
+@using System.Net
+@using System.Net.Http.Headers
 @inject HttpClient Http
 @inject NavigationManager Navigation
 
@@ -14,7 +15,15 @@
     <h1>Create Character</h1>
 
     <CreationSection Title="1. Name">
-        <NameInput @bind-Value="name" />
+        <div class="name-step">
+            <div class="name-field">
+                <NameInput @bind-Value="name" />
+            </div>
+            <div class="appearance-field">
+                <span>Appearance</span>
+                <AppearancePicker @bind-Picture="picture" />
+            </div>
+        </div>
     </CreationSection>
 
     @if (IsNameValid)
@@ -48,11 +57,24 @@
             <p class="create-error">@errorMessage</p>
         }
 
-        <button class="pixel-button" disabled="@isSaving" @onclick="SaveAsync">Confirm</button>
+        <button class="pixel-button" disabled="@isSaving" @onclick="SaveAsync">
+            @(createdCharacterId is null ? "Confirm" : "Retry picture")
+        </button>
+
+        @if (createdCharacterId is not null)
+        {
+            <button class="pixel-button" disabled="@isSaving"
+                    @onclick="() => Navigation.NavigateTo(CharactersPagePath)">
+                Skip picture
+            </button>
+        }
     }
 </div>
 
 @code {
+    <!-- Appearance -->
+    private SelectedPicture? picture;
+
     <!-- Name -->
     private string name = string.Empty;
     private bool IsNameValid => !string.IsNullOrWhiteSpace(name);
@@ -106,6 +128,11 @@
     private const string SaveErrorMessage = "Something went wrong.";
     private const string ServerErrorMessage = "Server is not reachable.";
 
+    private const string FileFieldName = "file";
+    private const string PictureErrorMessage = "The character was saved, but the picture was not.";
+
+    private int? createdCharacterId;
+
     private bool isSaving;
     private string? errorMessage;
 
@@ -116,16 +143,11 @@
 
         try
         {
-            using var response = await Http.PostAsJsonAsync(CharactersApiPath, BuildRequest());
-            if (response.IsSuccessStatusCode)
+            if (await TryCreateCharacterAsync() && await TryUploadPictureAsync())
             {
                 Navigation.NavigateTo(CharactersPagePath);
                 return;
             }
-
-            errorMessage = response.StatusCode == HttpStatusCode.BadRequest
-                ? await response.Content.ReadAsStringAsync()
-                : SaveErrorMessage;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
@@ -133,6 +155,47 @@
         }
 
         isSaving = false;
+    }
+
+    private async Task<bool> TryCreateCharacterAsync()
+    {
+        if (createdCharacterId is not null)
+        {
+            return true;
+        }
+
+        using var response = await Http.PostAsJsonAsync(CharactersApiPath, BuildRequest());
+        if (response.IsSuccessStatusCode)
+        {
+            createdCharacterId = await response.Content.ReadFromJsonAsync<int>();
+            return true;
+        }
+
+        errorMessage = response.StatusCode == HttpStatusCode.BadRequest
+            ? await response.Content.ReadAsStringAsync()
+            : SaveErrorMessage;
+        return false;
+    }
+
+    private async Task<bool> TryUploadPictureAsync()
+    {
+        if (picture is null)
+        {
+            return true;
+        }
+
+        using var content = new MultipartFormDataContent();
+        var file = new ByteArrayContent(picture.Content);
+        file.Headers.ContentType = new MediaTypeHeaderValue(picture.ContentType);
+        content.Add(file, FileFieldName, picture.FileName);
+
+        using var response = await Http.PostAsync($"{CharactersApiPath}/{createdCharacterId}/image", content);
+        if (!response.IsSuccessStatusCode)
+        {
+            errorMessage = PictureErrorMessage;
+        }
+
+        return response.IsSuccessStatusCode;
     }
 
     private CreateCharacterRequestDto BuildRequest() => new()

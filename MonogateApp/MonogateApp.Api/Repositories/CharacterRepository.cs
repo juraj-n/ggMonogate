@@ -1,5 +1,6 @@
 ﻿using MonogateApp.Api.Data;
 using MonogateApp.Api.Data.Entities;
+using Microsoft.EntityFrameworkCore;
 
 namespace MonogateApp.Api.Repositories;
 
@@ -10,4 +11,9 @@ public class CharacterRepository(MonogateDbContext dbContext) : ICharacterReposi
         dbContext.Characters.Add(character);
         await dbContext.SaveChangesAsync();
     }
+
+    public Task<Character?> GetOwnedAsync(int id, int ownerUserId) =>
+        dbContext.Characters.SingleOrDefaultAsync(c => c.Id == id && c.OwnerUserId == ownerUserId);
+
+    public Task SaveChangesAsync() => dbContext.SaveChangesAsync();
 }
