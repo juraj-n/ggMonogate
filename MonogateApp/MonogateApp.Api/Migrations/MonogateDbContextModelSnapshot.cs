@@ -481,13 +481,11 @@ namespace MonogateApp.Api.Migrations
                         .HasColumnName("range_meters");
 
                     b.Property<string>("WeaponRange")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("weapon_range");
 
                     b.Property<string>("WeaponType")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("weapon_type");
@@ -520,6 +518,16 @@ namespace MonogateApp.Api.Migrations
                             RangeMeters = 5,
                             WeaponRange = "Ranged",
                             WeaponType = "Simple"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            ActionCost = "None",
+                            Description = "Wielding this wand adds its On-Hit Bonus to casting spells.",
+                            ImagePath = "images/cards/wooden_wand.png",
+                            Name = "Wooden Wand",
+                            UsageLimit = "Unlimited",
+                            OnHitBonus = "+1"
                         });
                 });
 

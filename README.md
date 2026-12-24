@@ -338,9 +338,7 @@ The race provides the following:
 The deck is built from these slots:
 
 1. **Racial Trait Card**: added automatically, not chosen.
-2. **1 Armor Card**: chosen by the player, must match the race's Armor proficiency.
-3. **1 Weapon Card**: chosen by the player, must match one of the race's Weapon proficiencies.
-4. **4 free picks**: any combination of Weapon, Trait, Spell and Consumable cards.
+2. **Weapon Card or Spell Cards**: chosen by the player, must match one of the race's Weapon proficiencies.
 
 Only cards marked as starter cards are offered during character creation.
 The character's Armor Class is calculated from the chosen Armor card.

@@ -15,4 +15,5 @@ public static class CardIds
     public const int DetectMagic = 11;
     public const int SmallHealthPotion = 12;
     public const int MediumHealthPotion = 13;
+    public const int WoodenWand = 14;
 }

@@ -1,0 +1,91 @@
+﻿.game-card {
+    --name-top: 52;
+    --stats-top: 62;
+    --description-top: 72;
+
+    --px: calc(var(--scale) * 1px);
+    position: relative;
+    width: calc(64 * var(--px));
+    height: calc(96 * var(--px));
+    padding: 0;
+    border: none;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+    .game-card img,
+    .game-card-name {
+        position: absolute;
+        left: calc(3 * var(--px));
+    }
+
+    .game-card img {
+        image-rendering: pixelated;
+    }
+
+    .game-card .game-card-template {
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+.game-card-art {
+    top: calc(3 * var(--px));
+    width: calc(58 * var(--px));
+    height: calc(48 * var(--px));
+}
+
+.game-card-name {
+    top: calc(var(--name-top) * var(--px));
+    width: calc(58 * var(--px));
+    height: calc(9 * var(--px));
+    line-height: calc(9 * var(--px));
+    font-size: calc(6 * var(--px));
+    color: var(--color-paper);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.game-card--selected {
+    outline: 4px solid var(--color-focus);
+}
+
+.game-card-stats,
+.game-card-description {
+    position: absolute;
+    left: calc(3 * var(--px));
+    width: calc(58 * var(--px));
+    color: var(--color-paper);
+    font-size: calc(4 * var(--px));
+    overflow: hidden;
+}
+
+.game-card-stats {
+    display: flex;
+    top: calc(var(--stats-top) * var(--px));
+    height: calc(9 * var(--px));
+    line-height: calc(9 * var(--px));
+    white-space: nowrap;
+}
+
+    .game-card-stats span {
+        flex: 1;
+    }
+
+.game-card-description {
+    top: calc(var(--description-top) * var(--px));
+    height: calc(21 * var(--px));
+    line-height: 1.2;
+    display: flex;
+    align-items: safe center;
+    justify-content: center;
+    text-align: center;
+}
+
+    .game-card-description:not(.game-card-description--short) {
+        --description-top: 62;
+        height: calc(31 * var(--px));
+    }

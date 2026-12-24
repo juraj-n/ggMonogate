@@ -9,7 +9,6 @@ public record CreateCharacterRequestDto
     public Ability? BonusAbility { get; init; }
     public Language? ChosenLanguage { get; init; }
     public required Dictionary<Ability, int> AbilityScores { get; init; } // without race bonus
-    public required int ArmorCardId { get; init; }
-    public required int WeaponCardId { get; init; }
-    public required List<int> FreeCardIds { get; init; }
+    public int? WeaponCardId { get; init; }
+    public required List<int> SpellCardIds { get; init; }
 }

@@ -1,0 +1,81 @@
+﻿@using MonogateApp.Shared.Dtos
+@implements IDisposable
+
+<div class="card-preview"
+     @onpointerenter="OnPointerEnter"
+     @onpointerleave="OnPointerLeave"
+     @onpointerdown="OnPointerDownAsync"
+     @onpointerup="CancelPress"
+     @onpointercancel="CancelPress"
+     @oncontextmenu:preventDefault="true">
+    <GameCard Card="Card" IsSelected="IsSelected" OnClick="OnCardClickAsync" />
+</div>
+
+@if (isHovered || isPinned)
+{
+    <div class="card-overlay @(isPinned ? "card-overlay--pinned" : null)" @onclick="Close">
+        <div @onclick:stopPropagation="true">
+            <GameCard Card="Card" Scale="DetailScale" ShowDetails="true" />
+        </div>
+    </div>
+}
+
+@code {
+    private const string MousePointer = "mouse";
+    private const int LongPressMilliseconds = 500;
+    private const int DetailScale = 4;
+
+    private bool isHovered;
+    private bool isPinned;
+    private bool wasLongPress;
+    private CancellationTokenSource? pressTimer;
+
+    [Parameter, EditorRequired] public required CardDto Card { get; set; }
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private void OnPointerEnter(PointerEventArgs e) => isHovered = e.PointerType == MousePointer;
+
+    private void OnPointerLeave()
+    {
+        isHovered = false;
+        CancelPress();
+    }
+
+    private async Task OnPointerDownAsync(PointerEventArgs e)
+    {
+        CancelPress();
+        wasLongPress = false;
+        if (e.PointerType == MousePointer)
+        {
+            return;
+        }
+
+        using var timer = new CancellationTokenSource();
+        pressTimer = timer;
+        try
+        {
+            await Task.Delay(LongPressMilliseconds, timer.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        pressTimer = null;
+        wasLongPress = true;
+        isPinned = true;
+    }
+
+    private void CancelPress()
+    {
+        pressTimer?.Cancel();
+        pressTimer = null;
+    }
+
+    private Task OnCardClickAsync() => wasLongPress ? Task.CompletedTask : OnClick.InvokeAsync();
+
+    private void Close() => isPinned = false;
+
+    public void Dispose() => CancelPress();
+}

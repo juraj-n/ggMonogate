@@ -1,0 +1,32 @@
+﻿@using MonogateApp.Shared.Dtos
+@using MonogateApp.Shared.Enums
+
+<div class="type-buttons">
+    @foreach (var type in Enum.GetValues<CardType>())
+    {
+        <button type="button"
+                class="pixel-button type-button @(selectedType == type ? "type-button--selected" : null)"
+                @onclick="() => selectedType = type">
+            <span>@type</span>
+            <span class="type-dot type-dot--@type.ToString().ToLowerInvariant()"></span>
+        </button>
+    }
+</div>
+
+@if (selectedType is not null)
+{
+    var shownCards = Cards.Where(c => c.Type == selectedType).ToList();
+
+    <div class="summary-cards">
+        @foreach (var card in shownCards)
+        {
+            <CardPreview Card="card" />
+        }
+    </div>
+}
+
+@code {
+    private CardType? selectedType;
+
+    [Parameter, EditorRequired] public required IReadOnlyList<CardDto> Cards { get; set; }
+}

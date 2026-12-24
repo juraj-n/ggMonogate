@@ -1,0 +1,26 @@
+﻿.card-preview {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+    .card-preview ::deep img {
+        pointer-events: none;
+    }
+
+.card-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: rgba(31, 27, 22, 0.6);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
+.card-overlay--pinned {
+    pointer-events: auto;
+}

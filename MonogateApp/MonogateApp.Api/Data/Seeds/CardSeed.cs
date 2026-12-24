@@ -100,6 +100,14 @@ public static class CardSeed
                 OnHitBonus = "AGL; +1",
                 RangeMeters = 5,
                 MaxRangeMeters = 10
+            },
+            new WeaponCard
+            {
+                Id = CardIds.WoodenWand,
+                Name = "Wooden Wand",
+                Description = "Wielding this wand adds its On-Hit Bonus to casting spells.",
+                OnHitBonus = "+1",
+                ImagePath = "images/cards/wooden_wand.png"
             });
     }
 

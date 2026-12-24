@@ -1,0 +1,67 @@
+﻿@using MonogateApp.Shared.Dtos
+@using MonogateApp.Shared.Enums
+
+<button type="button"
+        class="game-card game-card--@Card.Type.ToString().ToLowerInvariant() @(IsSelected ? "game-card--selected" : null)"
+        style="--scale: @Scale" @onclick="OnClick">
+    <img class="game-card-template" src="@($"cards/{Card.Type}Card.png")" alt="" />
+    <img class="game-card-art" src="@(Card.ImagePath ?? DefaultImagePath)" alt="" />
+    <span class="game-card-name">@Card.Name</span>
+
+    @if (ShowDetails)
+    {
+        var stats = GetStats();
+
+        @if (stats.Length > 0)
+        {
+            <span class="game-card-stats">
+                @foreach (var stat in stats)
+                {
+                    <span>@stat</span>
+                }
+            </span>
+        }
+
+        <span class="game-card-description @(stats.Length > 0 ? "game-card-description--short" : null)">
+            @DescriptionText
+        </span>
+    }
+</button>
+
+@code {
+    private const string DefaultImagePath = "images/cards/default.png";
+    private const string NoValue = "-";
+
+    [Parameter, EditorRequired] public required CardDto Card { get; set; }
+    [Parameter] public int Scale { get; set; } = 2;
+    [Parameter] public bool ShowDetails { get; set; }
+    [Parameter] public bool IsSelected { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private string[] GetStats() => Card.Type switch
+    {
+        CardType.Armor => [$"{Card.ArmorType}", $"AC +{Card.ArmorClassModifier}"],
+        CardType.Weapon => [Card.WeaponType?.ToString() ?? NoValue, Range, Card.OnHitBonus ?? NoValue],
+        CardType.Spell => [$"Mana {Card.ManaCost}", Duration, Card.OnHitBonus ?? NoValue],
+        _ => []
+    };
+
+    private string Range => Card.WeaponRange switch
+    {
+        WeaponRange.Melee => nameof(WeaponRange.Melee),
+        WeaponRange.Ranged => $"{Card.RangeMeters}/{Card.MaxRangeMeters}",
+        _ => NoValue
+    };
+
+    private string Duration => Card is { CastingTimeRounds: <= 1, DurationRounds: 0 }
+        ? "Instant"
+        : $"{Card.CastingTimeRounds}/{Card.DurationRounds}";
+
+    private string DescriptionText => Card.Type switch
+    {
+        CardType.Armor => $"{Card.Material}",
+        _ when Card.ActionCost == ActionCost.BonusAction => $"{Card.Description} (Bonus Action)",
+        _ when Card.ActionCost == ActionCost.Action => $"{Card.Description} (Action)",
+        _ => Card.Description
+    };
+}

@@ -1,0 +1,53 @@
+﻿.type-buttons,
+.summary-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.type-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.type-button--selected {
+    outline: 3px solid var(--color-focus);
+}
+
+.type-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.type-dot--trait {
+    background: #A06A38;
+}
+
+.type-dot--armor {
+    background: #8E979E;
+}
+
+.type-dot--weapon {
+    background: #D4A742;
+}
+
+.type-dot--spell {
+    background: #4A93BF;
+}
+
+.type-dot--trinket {
+    background: #BF4646;
+}
+
+.type-dot--consumable {
+    background: #76B863;
+}
+
+.type-dot--loot {
+    background: #A366B8;
+}

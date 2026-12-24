@@ -44,7 +44,7 @@
     @if (IsAbilityValid && selectedRace is Race race)
     {
         <CreationSection Title="4. Starting Deck">
-            <DeckPicker Selection="deck" ArmorProficiency="Races.Get(race).ArmorProficiency"
+            <DeckPicker Selection="deck" TraitCardId="Races.Get(race).TraitCardId"
                         OnChanged="StateHasChanged" />
         </CreationSection>
     }
@@ -113,13 +113,7 @@
     <!-- Deck -->
     private readonly DeckSelection deck = new();
 
-    private bool IsDeckValid =>
-        IsAbilityValid
-        && selectedRace is Race race
-        && deck.Armor?.ArmorType is ArmorType armor
-        && CharacterRules.CanWear(armor, Races.Get(race).ArmorProficiency)
-        && deck.Weapon is not null
-        && deck.FreePicks.Count == CharacterRules.FreePickCount;
+    private bool IsDeckValid => IsAbilityValid && deck.IsComplete;
 
     <!-- Confirm -->
     private const string CharactersApiPath = "api/characters";
@@ -204,8 +198,7 @@
         BonusAbility = bonusAbility,
         ChosenLanguage = selectedLanguage,
         AbilityScores = abilityScores.ToDictionary(s => s.Key, s => s.Value!.Value),
-        ArmorCardId = deck.Armor!.Id,
-        WeaponCardId = deck.Weapon!.Id,
-        FreeCardIds = [.. deck.FreePicks.Select(c => c.Id)]
+        WeaponCardId = deck.Weapon?.Id,
+        SpellCardIds = [.. deck.Spells.Select(c => c.Id)]
     };
 }

@@ -5,26 +5,25 @@ using MonogateApp.Shared.Definitions;
 using MonogateApp.Shared.Dtos;
 using MonogateApp.Shared.Enums;
 using MonogateApp.Shared.Validation;
+using MonogateApp.Shared.Constants;
 
 namespace MonogateApp.Api.Services;
 
 public class CharacterService(
     ICharacterRepository characterRepository,
-    ICardService cardService,
     IImageStorageService imageStorage) : ICharacterService
 {
     private const string SaveFailed = "Character could not be saved.";
 
     public async Task<CreateCharacterResult> CreateAsync(CreateCharacterRequestDto request, int ownerUserId)
     {
-        var starterCards = await cardService.GetStarterCardsAsync();
-        var error = CharacterValidator.Validate(request, starterCards);
+        var error = CharacterValidator.Validate(request);
         if (error is not null)
         {
             return new(null, error);
         }
 
-        var character = BuildCharacter(request, ownerUserId, starterCards);
+        var character = BuildCharacter(request, ownerUserId);
         try
         {
             await characterRepository.AddAsync(character);
@@ -64,14 +63,12 @@ public class CharacterService(
         return UploadImageResult.Success;
     }
 
-    private static Character BuildCharacter(
-        CreateCharacterRequestDto request, int ownerUserId, IReadOnlyList<CardDto> starterCards)
+    private static Character BuildCharacter(CreateCharacterRequestDto request, int ownerUserId)
     {
         var race = Races.Get(request.Race);
         var strength = GetScore(request, race, Ability.Strength);
         var maxHp = race.BaseMaxHp + CharacterRules.GetModifier(strength);
-        List<int> deck = [race.TraitCardId, request.ArmorCardId, request.WeaponCardId, .. request.FreeCardIds];
-        var spellCount = deck.Count(id => starterCards.Any(c => c.Id == id && c.Type == CardType.Spell));
+        var deck = StarterCards.BuildDeck(race.TraitCardId, request.WeaponCardId, request.SpellCardIds);
 
         var character = new Character
         {
@@ -88,7 +85,7 @@ public class CharacterService(
             Charisma = GetScore(request, race, Ability.Charisma),
             MaxHp = maxHp,
             CurrentHp = maxHp,
-            CurrentMana = CharacterRules.GetMaxMana(spellCount),
+            CurrentMana = CharacterRules.GetMaxMana(request.SpellCardIds.Count),
             HitDice = string.Empty,
             Languages = [.. race.Languages],
             Cards = [.. deck.Select(id => new CharacterCard { CardId = id })]

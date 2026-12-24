@@ -1,6 +1,7 @@
 ﻿using MonogateApp.Shared.Definitions;
 using MonogateApp.Shared.Dtos;
 using MonogateApp.Shared.Enums;
+using MonogateApp.Shared.Constants;
 
 namespace MonogateApp.Shared.Validation;
 
@@ -11,8 +12,7 @@ public static class CharacterValidator
     private const string InvalidScores = "Ability scores are not valid.";
     private const string InvalidDeck = "Starting deck is not valid.";
 
-    // Returns an error message, or null when the request is valid.
-    public static string? Validate(CreateCharacterRequestDto request, IReadOnlyCollection<CardDto> starterCards)
+    public static string? Validate(CreateCharacterRequestDto request)
     {
         if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > CharacterRules.NameMaxLength)
         {
@@ -29,7 +29,7 @@ public static class CharacterValidator
             return InvalidScores;
         }
 
-        return IsDeckValid(request, starterCards) ? null : InvalidDeck;
+        return IsDeckValid(request) ? null : InvalidDeck;
     }
 
     private static bool AreRaceChoicesValid(CreateCharacterRequestDto request)
@@ -47,21 +47,17 @@ public static class CharacterValidator
         Enum.GetValues<Ability>().All(ability =>
             scores.TryGetValue(ability, out var score) && CharacterRules.IsRolledScoreValid(score));
 
-    private static bool IsDeckValid(CreateCharacterRequestDto request, IReadOnlyCollection<CardDto> starterCards)
+    private static bool IsDeckValid(CreateCharacterRequestDto request)
     {
-        var cards = starterCards.ToDictionary(c => c.Id);
-        var proficiency = Races.Get(request.Race).ArmorProficiency;
+        var spells = request.SpellCardIds;
+        if (spells.Count == 0)
+        {
+            return request.WeaponCardId is int weaponId && StarterCards.WeaponIds.Contains(weaponId);
+        }
 
-        return cards.TryGetValue(request.ArmorCardId, out var armor)
-            && armor.ArmorType is ArmorType armorType
-            && CharacterRules.CanWear(armorType, proficiency)
-            && cards.TryGetValue(request.WeaponCardId, out var weapon)
-            && weapon.Type == CardType.Weapon
-            && AreFreePicksValid(request.FreeCardIds, cards);
+        return request.WeaponCardId is null
+            && spells.Count <= CharacterRules.MaxStartingSpells
+            && spells.Distinct().Count() == spells.Count
+            && spells.All(StarterCards.SpellIds.Contains);
     }
-
-    private static bool AreFreePicksValid(List<int> ids, Dictionary<int, CardDto> cards) =>
-        ids.Count == CharacterRules.FreePickCount
-        && ids.All(id => cards.TryGetValue(id, out var card) && CharacterRules.IsFreePickType(card.Type))
-        && ids.Where(id => cards[id].Type == CardType.Trait).GroupBy(id => id).All(g => g.Count() == 1);
 }
