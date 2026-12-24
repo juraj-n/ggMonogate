@@ -4,8 +4,8 @@
 <button type="button"
         class="game-card game-card--@Card.Type.ToString().ToLowerInvariant() @(IsSelected ? "game-card--selected" : null)"
         style="--scale: @Scale" @onclick="OnClick">
-    <img class="game-card-template" src="@($"cards/{Card.Type}Card.png")" alt="" />
     <img class="game-card-art" src="@(Card.ImagePath ?? DefaultImagePath)" alt="" />
+    <img class="game-card-template" src="@($"cards/{Card.Type}Card.png")" alt="" />
     <span class="game-card-name">@Card.Name</span>
 
     @if (ShowDetails)
