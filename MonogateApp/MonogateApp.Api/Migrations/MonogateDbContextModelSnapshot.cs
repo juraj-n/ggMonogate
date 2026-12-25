@@ -143,6 +143,10 @@ namespace MonogateApp.Api.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
+                    b.Property<int>("Credits")
+                        .HasColumnType("integer")
+                        .HasColumnName("credits");
+
                     b.Property<int>("CurrentHp")
                         .HasColumnType("integer")
                         .HasColumnName("current_hp");

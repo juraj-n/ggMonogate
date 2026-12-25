@@ -24,6 +24,7 @@ public class Character
     public required string HitDice { get; set; }
     public int SpeedMeters { get; set; }
     public int CurrentMana { get; set; }
+    public int Credits { get; set; }
 
     public int Strength { get; set; }
     public int Agility { get; set; }

@@ -86,6 +86,7 @@ public class CharacterService(
             MaxHp = maxHp,
             CurrentHp = maxHp,
             CurrentMana = CharacterRules.GetMaxMana(request.SpellCardIds.Count),
+            Credits = CharacterRules.StartingCredits,
             HitDice = string.Empty,
             Languages = [.. race.Languages],
             Cards = [.. deck.Select(id => new CharacterCard { CardId = id })]

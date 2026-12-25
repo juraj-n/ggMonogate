@@ -12,6 +12,7 @@ public static class CharacterRules
     private const int BaseMana = 2;
     private const int ManaPerSpell = 2;
     public const int MaxStartingSpells = 2;
+    public const int StartingCredits = 0;
 
     public static int GetMaxMana(int spellCount) =>
         spellCount == 0 ? 0 : BaseMana + ManaPerSpell * spellCount;
