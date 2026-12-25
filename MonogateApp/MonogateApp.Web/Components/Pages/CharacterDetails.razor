@@ -1,0 +1,12 @@
+﻿@page "/characters/{Id:int}"
+
+<PageTitle>Character details</PageTitle>
+
+<h1>Character details</h1>
+<p>Details of character @Id will be here.</p>
+<a href="characters">Back to characters</a>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+}

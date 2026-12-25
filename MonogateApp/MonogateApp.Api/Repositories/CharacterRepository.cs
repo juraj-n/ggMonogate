@@ -16,4 +16,11 @@ public class CharacterRepository(MonogateDbContext dbContext) : ICharacterReposi
         dbContext.Characters.SingleOrDefaultAsync(c => c.Id == id && c.OwnerUserId == ownerUserId);
 
     public Task SaveChangesAsync() => dbContext.SaveChangesAsync();
+
+    public Task<List<Character>> GetByOwnerAsync(int ownerUserId) =>
+    dbContext.Set<Character>()
+        .AsNoTracking()
+        .Where(character => character.OwnerUserId == ownerUserId)
+        .OrderByDescending(character => character.Id)
+        .ToListAsync();
 }

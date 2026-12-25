@@ -105,4 +105,18 @@ public class CharacterService(
         var hasBonus = race.AbilityBonuses.Contains(ability) || request.BonusAbility == ability;
         return request.AbilityScores[ability] + (hasBonus ? Races.AbilityBonusValue : 0);
     }
+
+    public async Task<List<CharacterSummaryDto>> GetOwnAsync(int ownerUserId)
+    {
+        var characters = await characterRepository.GetByOwnerAsync(ownerUserId);
+
+        return [.. characters
+            .Select(character => new CharacterSummaryDto
+            {
+                Id = character.Id,
+                Name = character.Name,
+                Race = character.Race,
+                ImagePath = character.ImagePath
+            })];
+    }
 }

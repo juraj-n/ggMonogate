@@ -1,0 +1,29 @@
+﻿.overview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    color: var(--color-ink);
+    text-decoration: none;
+    text-align: center;
+}
+
+    .overview:hover {
+        color: var(--color-ink);
+    }
+
+    .overview:focus-visible {
+        outline: 3px solid var(--color-focus);
+    }
+
+.overview-name {
+    max-width: 100%;
+    font-size: 24px;
+    overflow-wrap: anywhere;
+}
+
+.overview-race {
+    font-size: 16px;
+    color: var(--color-stone);
+}

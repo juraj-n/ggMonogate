@@ -1,0 +1,14 @@
+﻿@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Common
+@using MonogateApp.Web.Services
+
+<a class="pixel-panel overview" href="characters/@Character.Id">
+    <HexFrame ImagePath="@UploadedFiles.GetUrl(Character.ImagePath)" AltText="" />
+    <span class="overview-name">@Character.Name</span>
+    <span class="overview-race">@Character.Race</span>
+</a>
+
+@code {
+    [Parameter, EditorRequired]
+    public CharacterSummaryDto Character { get; set; } = null!;
+}

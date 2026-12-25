@@ -39,6 +39,17 @@ public class CharacterController(ICharacterService characterService) : Controlle
         };
     }
 
+    [HttpGet]
+    public async Task<ActionResult<List<CharacterSummaryDto>>> GetOwn()
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        return Ok(await characterService.GetOwnAsync(userId));
+    }
+
     private bool TryGetUserId(out int userId)
     {
         var claim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst(JwtRegisteredClaimNames.Sub);

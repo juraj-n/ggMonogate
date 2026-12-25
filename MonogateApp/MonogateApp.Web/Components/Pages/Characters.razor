@@ -1,5 +1,52 @@
 ﻿@page "/characters"
+@using System.Text.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Characters
+@inject HttpClient Http
 
 <PageTitle>Monogate - Characters</PageTitle>
 
 <h1>Characters</h1>
+
+@if (errorMessage is not null)
+{
+    <p class="characters-error">@errorMessage</p>
+}
+else if (characters is null)
+{
+    <p>Loading...</p>
+}
+else if (characters.Count == 0)
+{
+    <p>Your champions will gather here.</p>
+}
+else
+{
+    <div class="characters-grid">
+        @foreach (var character in characters)
+        {
+            <CharacterOverview @key="character.Id" Character="character" />
+        }
+    </div>
+}
+
+@code {
+    private const string CharactersPath = "api/characters";
+    private const string LoadErrorMessage = "Couldn't load characters. Please try again.";
+
+    private List<CharacterSummaryDto>? characters;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            characters = await Http.GetFromJsonAsync<List<CharacterSummaryDto>>(CharactersPath);
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or TaskCanceledException or JsonException)
+        {
+            errorMessage = LoadErrorMessage;
+        }
+    }
+}
