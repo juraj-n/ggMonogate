@@ -1,0 +1,21 @@
+﻿@using MonogateApp.Shared.Enums
+
+<span class="stat-icon stat-icon--@Type.ToString().ToLowerInvariant()" title="@Label">
+    <img src="components/@(FileName).png" alt="@Label" />
+    <span class="stat-slot">@ChildContent</span>
+</span>
+
+@code {
+    [Parameter, EditorRequired] public required StatType Type { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string FileName => Type switch
+    {
+        StatType.Hp => "HP",
+        StatType.Mana => "Mana",
+        StatType.Credits => "Credits",
+        _ => "Speed"
+    };
+
+    private string Label => Type == StatType.Hp ? "Hit points" : Type.ToString();
+}

@@ -78,6 +78,7 @@ public class CharacterService(
             MeleeProficiency = race.MeleeProficiency,
             RangedProficiency = race.RangedProficiency,
             ArmorProficiency = race.ArmorProficiency,
+            HasShieldProficiency = race.HasShieldProficiency,
             SpeedMeters = race.SpeedMeters,
             Strength = strength,
             Agility = GetScore(request, race, Ability.Agility),
@@ -99,6 +100,44 @@ public class CharacterService(
         }
 
         return character;
+    }
+
+    public async Task<CharacterDetailsDto?> GetDetailsAsync(int id, int ownerUserId)
+    {
+        var character = await characterRepository.GetOwnedWithCardsAsync(id, ownerUserId);
+        return character is null ? null : ToDetailsDto(character);
+    }
+
+    private static CharacterDetailsDto ToDetailsDto(Character character)
+    {
+        List<CardDto> cards = [.. character.Cards.Select(c => CardMapper.ToDto(c.Card!))];
+        var spellCount = cards.Count(card => card.Type == CardType.Spell);
+
+        return new CharacterDetailsDto
+        {
+            Id = character.Id,
+            Name = character.Name,
+            Race = character.Race,
+            Level = character.Level,
+            ImagePath = character.ImagePath,
+            Strength = character.Strength,
+            Agility = character.Agility,
+            Wisdom = character.Wisdom,
+            Charisma = character.Charisma,
+            CurrentHp = character.CurrentHp,
+            MaxHp = character.MaxHp,
+            HitDice = character.HitDice,
+            CurrentMana = character.CurrentMana,
+            MaxMana = CharacterRules.GetMaxMana(spellCount),
+            SpeedMeters = character.SpeedMeters,
+            Credits = character.Credits,
+            MeleeProficiency = character.MeleeProficiency,
+            RangedProficiency = character.RangedProficiency,
+            ArmorProficiency = character.ArmorProficiency,
+            HasShieldProficiency = character.HasShieldProficiency,
+            Languages = character.Languages,
+            Cards = cards
+        };
     }
 
     private static int GetScore(CreateCharacterRequestDto request, RaceDefinition race, Ability ability)

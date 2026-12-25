@@ -8,6 +8,7 @@ public record RaceDefinition
     public required WeaponType MeleeProficiency { get; init; }
     public required WeaponType RangedProficiency { get; init; }
     public required ArmorType ArmorProficiency { get; init; }
+    public required bool HasShieldProficiency { get; init; }
     public required IReadOnlyList<Language> Languages { get; init; }
     public IReadOnlyList<Language> LanguageChoices { get; init; } = [];
     public IReadOnlyList<Ability> AbilityBonuses { get; init; } = [];

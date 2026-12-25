@@ -155,6 +155,10 @@ namespace MonogateApp.Api.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("current_mana");
 
+                    b.Property<bool>("HasShieldProficiency")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_shield_proficiency");
+
                     b.Property<string>("HitDice")
                         .IsRequired()
                         .HasMaxLength(20)

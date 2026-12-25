@@ -1,0 +1,73 @@
+﻿@using MonogateApp.Shared.Dtos
+@using MonogateApp.Shared.Enums
+@using MonogateApp.Shared.Validation
+@using MonogateApp.Web.Components.Common
+@using MonogateApp.Web.Services
+
+<div class="sheet-header">
+    <HexFrame ImagePath="@UploadedFiles.GetUrl(Character.ImagePath)" AltText="" />
+    <div>
+        <h1 class="sheet-name">@Character.Name</h1>
+        <p>@Character.Race @Character.Level</p>
+    </div>
+</div>
+
+<div class="sheet-abilities">
+    @foreach (var (ability, score) in Abilities)
+    {
+        <AbilityIcon @key="ability" Ability="ability">
+            <span class="ability-line">@score</span>
+            <span class="ability-line">(@FormatModifier(score))</span>
+        </AbilityIcon>
+    }
+</div>
+
+<div class="sheet-stats">
+    <div class="stat-pair">
+        <StatIcon Type="StatType.Hp">
+            <span class="hit-dice">
+                <span>Hit Dice:</span>
+                <span>@Character.HitDice</span>
+            </span>
+            <span class="stat-value">@Character.CurrentHp / @Character.MaxHp</span>
+        </StatIcon>
+        <StatIcon Type="StatType.Mana">
+            <span class="stat-value">@ManaText</span>
+        </StatIcon>
+    </div>
+    <div class="stat-pair">
+        <StatIcon Type="StatType.Speed">
+            <span class="stat-value">@Character.SpeedMeters m</span>
+        </StatIcon>
+        <StatIcon Type="StatType.Credits">
+            <span class="stat-value">@Character.Credits</span>
+        </StatIcon>
+    </div>
+</div>
+
+<div class="sheet-info">
+    <p>Weapon proficiencies: @Character.MeleeProficiency Melee Weapons, @Character.RangedProficiency Ranged Weapons</p>
+    <p>Armor proficiencies: @Character.ArmorProficiency Armor@(Character.HasShieldProficiency ? ", Shields" : "")</p>
+    <p>Languages: @string.Join(", ", Character.Languages)</p>
+</div>
+
+<DeckSummary Cards="Character.Cards" />
+
+@code {
+    [Parameter, EditorRequired] public required CharacterDetailsDto Character { get; set; }
+
+    private (Ability, int)[] Abilities =>
+    [
+        (Ability.Strength, Character.Strength),
+        (Ability.Agility, Character.Agility),
+        (Ability.Wisdom, Character.Wisdom),
+        (Ability.Charisma, Character.Charisma)
+    ];
+
+    private string ManaText => Character.MaxMana > 0
+        ? $"{Character.CurrentMana} / {Character.MaxMana}"
+        : "-";
+
+    private static string FormatModifier(int score) =>
+        $"{CharacterRules.GetModifier(score):+0;-0;+0}";
+}

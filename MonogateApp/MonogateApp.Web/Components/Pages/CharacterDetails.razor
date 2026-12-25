@@ -1,12 +1,52 @@
 ﻿@page "/characters/{Id:int}"
+@using System.Net
+@using System.Text.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Characters
+@inject HttpClient Http
 
 <PageTitle>Character details</PageTitle>
 
-<h1>Character details</h1>
-<p>Details of character @Id will be here.</p>
-<a href="characters">Back to characters</a>
+@if (errorMessage is not null)
+{
+    <p>@errorMessage</p>
+}
+else if (character is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <CharacterSheet Character="character" />
+}
 
 @code {
+    private const string NotFoundMessage = "Character not found.";
+    private const string LoadErrorMessage = "Couldn't load the character. Please try again.";
+
+    private CharacterDetailsDto? character;
+    private string? errorMessage;
+
     [Parameter]
     public int Id { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        character = null;
+        errorMessage = null;
+
+        try
+        {
+            character = await Http.GetFromJsonAsync<CharacterDetailsDto>($"api/characters/{Id}");
+        }
+        catch (HttpRequestException exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+        {
+            errorMessage = NotFoundMessage;
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or TaskCanceledException or JsonException)
+        {
+            errorMessage = LoadErrorMessage;
+        }
+    }
 }

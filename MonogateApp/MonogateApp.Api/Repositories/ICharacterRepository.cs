@@ -8,4 +8,5 @@ public interface ICharacterRepository
     Task<Character?> GetOwnedAsync(int id, int ownerUserId);
     Task SaveChangesAsync();
     Task<List<Character>> GetByOwnerAsync(int ownerUserId);
+    Task<Character?> GetOwnedWithCardsAsync(int id, int ownerUserId);
 }

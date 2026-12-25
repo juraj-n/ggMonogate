@@ -23,4 +23,11 @@ public class CharacterRepository(MonogateDbContext dbContext) : ICharacterReposi
         .Where(character => character.OwnerUserId == ownerUserId)
         .OrderByDescending(character => character.Id)
         .ToListAsync();
+
+    public Task<Character?> GetOwnedWithCardsAsync(int id, int ownerUserId) =>
+    dbContext.Characters
+        .AsNoTracking()
+        .Include(c => c.Cards)
+        .ThenInclude(characterCard => characterCard.Card)
+        .SingleOrDefaultAsync(c => c.Id == id && c.OwnerUserId == ownerUserId);
 }

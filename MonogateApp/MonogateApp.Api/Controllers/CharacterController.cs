@@ -50,6 +50,18 @@ public class CharacterController(ICharacterService characterService) : Controlle
         return Ok(await characterService.GetOwnAsync(userId));
     }
 
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<CharacterDetailsDto>> GetDetails(int id)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var character = await characterService.GetDetailsAsync(id, userId);
+        return character is null ? NotFound() : Ok(character);
+    }
+
     private bool TryGetUserId(out int userId)
     {
         var claim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst(JwtRegisteredClaimNames.Sub);

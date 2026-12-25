@@ -14,7 +14,7 @@
 
 .ability-slot {
     position: absolute;
-    left: 50%;
+    left: var(--value-left);
     top: var(--value-top);
     transform: translateX(-50%);
     white-space: nowrap;
@@ -22,7 +22,7 @@
 
 /* Centre of the value inside each icon */
 .ability-icon--strength {
-    --value-left: 60%;
+    --value-left: 53%;
     --value-top: 55%;
 }
 
@@ -32,11 +32,11 @@
 }
 
 .ability-icon--wisdom {
-    --value-left: 35%;
-    --value-top: 30%;
+    --value-left: 57%;
+    --value-top: 26%;
 }
 
 .ability-icon--charisma {
-    --value-left: 35%;
-    --value-top: 40%;
+    --value-left: 50%;
+    --value-top: 35%;
 }

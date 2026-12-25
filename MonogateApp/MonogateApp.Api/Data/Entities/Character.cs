@@ -15,6 +15,7 @@ public class Character
     public WeaponType MeleeProficiency { get; set; }
     public WeaponType RangedProficiency { get; set; }
     public ArmorType ArmorProficiency { get; set; }
+    public bool HasShieldProficiency { get; set; }
     public List<Language> Languages { get; set; } = [];
 
     public int MaxHp { get; set; }
