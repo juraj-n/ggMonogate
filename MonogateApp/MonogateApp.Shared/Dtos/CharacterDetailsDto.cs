@@ -17,6 +17,8 @@ public class CharacterDetailsDto
 
     public required int CurrentHp { get; init; }
     public required int MaxHp { get; init; }
+    public required int TemporaryHp { get; init; }
+    public required int ShieldHp { get; init; }
     public required string HitDice { get; init; }
     public required int CurrentMana { get; init; }
     public required int MaxMana { get; init; }

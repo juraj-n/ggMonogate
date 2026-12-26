@@ -6,9 +6,11 @@
     {
         <button type="button"
                 class="pixel-button type-button @(selectedType == type ? "type-button--selected" : null)"
+                title="@type"
+                aria-label="@type"
+                aria-pressed="@(selectedType == type ? "true" : "false")"
                 @onclick="() => selectedType = type">
-            <span>@type</span>
-            <span class="type-dot type-dot--@type.ToString().ToLowerInvariant()"></span>
+            <img class="type-icon" src="icons/cards/@(type).png" alt="" />
         </button>
     }
 </div>

@@ -126,6 +126,8 @@ public class CharacterService(
             Charisma = character.Charisma,
             CurrentHp = character.CurrentHp,
             MaxHp = character.MaxHp,
+            TemporaryHp = character.TemporaryHp,
+            ShieldHp = character.ShieldHp,
             HitDice = character.HitDice,
             CurrentMana = character.CurrentMana,
             MaxMana = CharacterRules.GetMaxMana(spellCount),

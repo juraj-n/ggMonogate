@@ -1,6 +1,15 @@
-﻿.sheet-header {
+﻿.sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+}
+
+.sheet-header {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 16px;
 }
@@ -9,63 +18,82 @@
     overflow-wrap: anywhere;
 }
 
-.ability-line {
-    display: block;
-    line-height: 1;
-    text-align: center;
-}
-
-.sheet-info {
-    margin-top: 16px;
-}
-
 .sheet-abilities {
     display: grid;
     grid-template-columns: repeat(2, max-content);
+    justify-content: center;
     gap: 16px;
-    margin-top: 16px;
 }
 
     .sheet-abilities ::deep .ability-icon {
         zoom: 1.5;
     }
 
+.ability-line {
+    display: block;
+    line-height: 1;
+}
+
 .sheet-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-top: 16px;
-}
-
-    .sheet-stats ::deep .stat-icon {
-        zoom: 1.5;
-    }
-
-.stat-pair {
-    display: flex;
-    gap: 16px;
-}
-
-.hit-dice {
-    position: absolute;
-    top: 0;
+    --stat-width: clamp(96px, 35vw, 120px);
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 14px;
+    gap: 16px;
+}
+
+.stat-pair {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+}
+
+.stat-label {
+    font-size: 10cqw;
+    color: var(--color-stone);
+}
+
+.hp-value {
+    font-size: 12cqw;
 }
 
 .stat-value {
-    font-size: 20px;
+    font-size: 20cqw;
     white-space: nowrap;
 }
 
-@media (min-width: 900px) {
-    .sheet-stats {
-        flex-direction: row;
+.sheet-info {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 16px;
+    width: 100%;
+    max-width: 640px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px 16px;
+}
+
+    .sheet-info dt {
+        font-weight: bold;
+        text-align: left;
     }
 
+    .sheet-info dd {
+        margin: 0;
+        text-align: left;
+    }
+
+.sheet-deck {
+    width: 100%;
+}
+
+@media (min-width: 900px) {
     .sheet-abilities {
         grid-template-columns: repeat(4, max-content);
+    }
+
+    .sheet-stats {
+        flex-direction: row;
+        justify-content: center;
     }
 }
