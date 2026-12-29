@@ -15,12 +15,14 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
     public DbSet<AppUser> AppUsers => Set<AppUser>();
     public DbSet<Card> Cards => Set<Card>();
     public DbSet<Character> Characters => Set<Character>();
+    public DbSet<Campaign> Campaigns => Set<Campaign>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ConfigureUsers(modelBuilder);
         ConfigureCards(modelBuilder);
         ConfigureCharacters(modelBuilder);
+        ConfigureCampaigns(modelBuilder);
     }
 
     private static void ConfigureUsers(ModelBuilder modelBuilder)
@@ -90,6 +92,31 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
             characterCard.HasOne(cc => cc.Card).WithMany()
                 .HasForeignKey(cc => cc.CardId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+
+    private static void ConfigureCampaigns(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Campaign>(entity =>
+        {
+            entity.ToTable("campaign");
+
+            entity.Property(campaign => campaign.Name)
+                .HasMaxLength(CampaignRules.NameMaxLength);
+
+            entity.Property(campaign => campaign.JoinCode)
+                .HasMaxLength(CampaignRules.JoinCodeLength);
+
+            entity.HasIndex(campaign => campaign.JoinCode)
+                .IsUnique();
+
+            entity.Property(campaign => campaign.CreatedAt)
+                .HasDefaultValueSql("now()");
+
+            entity.HasOne(campaign => campaign.Owner)
+                .WithOne()
+                .HasForeignKey<Campaign>(campaign => campaign.OwnerUserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

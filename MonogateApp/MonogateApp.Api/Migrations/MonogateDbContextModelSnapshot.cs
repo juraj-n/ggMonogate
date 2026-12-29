@@ -58,6 +58,51 @@ namespace MonogateApp.Api.Migrations
                     b.ToTable("app_user", (string)null);
                 });
 
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Campaign", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("JoinCode")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("character varying(6)")
+                        .HasColumnName("join_code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OwnerUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owner_user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_campaign");
+
+                    b.HasIndex("JoinCode")
+                        .IsUnique()
+                        .HasDatabaseName("ix_campaign_join_code");
+
+                    b.HasIndex("OwnerUserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_campaign_owner_user_id");
+
+                    b.ToTable("campaign", (string)null);
+                });
+
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.Card", b =>
                 {
                     b.Property<int>("Id")
@@ -537,6 +582,18 @@ namespace MonogateApp.Api.Migrations
                             UsageLimit = "Unlimited",
                             OnHitBonus = "+1"
                         });
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Campaign", b =>
+                {
+                    b.HasOne("MonogateApp.Api.Data.Entities.AppUser", "Owner")
+                        .WithOne()
+                        .HasForeignKey("MonogateApp.Api.Data.Entities.Campaign", "OwnerUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_campaign_app_user_owner_user_id");
+
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.Character", b =>
