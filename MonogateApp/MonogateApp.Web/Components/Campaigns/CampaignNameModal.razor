@@ -1,0 +1,41 @@
+﻿@using MonogateApp.Shared.Validation
+
+<div class="campaign-modal-backdrop">
+    <form class="pixel-panel campaign-modal" @onsubmit="SubmitAsync">
+        <h2>Name your campaign</h2>
+
+        <input class="pixel-input" @bind="name" @bind:event="oninput"
+               maxlength="@CampaignRules.NameMaxLength" placeholder="Campaign name" />
+
+        <p class="campaign-modal-error">@(validationError ?? ErrorMessage)</p>
+
+        <div class="campaign-modal-buttons">
+            <button type="button" class="pixel-button" @onclick="OnCancel">CANCEL</button>
+            <button type="submit" class="pixel-button" disabled="@IsSaving">CREATE</button>
+        </div>
+    </form>
+</div>
+
+@code {
+    private string name = string.Empty;
+    private string? validationError;
+
+    [Parameter] public string? ErrorMessage { get; set; }
+    [Parameter] public bool IsSaving { get; set; }
+    [Parameter] public EventCallback<string> OnCreate { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private async Task SubmitAsync()
+    {
+        var trimmedName = name.Trim();
+
+        validationError = trimmedName.Length < CampaignRules.NameMinLength
+            ? $"Name must have at least {CampaignRules.NameMinLength} characters."
+            : null;
+
+        if (validationError is null)
+        {
+            await OnCreate.InvokeAsync(trimmedName);
+        }
+    }
+}
