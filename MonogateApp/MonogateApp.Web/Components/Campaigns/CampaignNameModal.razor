@@ -1,20 +1,21 @@
 ﻿@using MonogateApp.Shared.Validation
+@using MonogateApp.Web.Components.Common
 
-<div class="campaign-modal-backdrop">
-    <form class="pixel-panel campaign-modal" @onsubmit="SubmitAsync">
+<Modal>
+    <form @onsubmit="SubmitAsync">
         <h2>Name your campaign</h2>
 
         <input class="pixel-input" @bind="name" @bind:event="oninput"
                maxlength="@CampaignRules.NameMaxLength" placeholder="Campaign name" />
 
-        <p class="campaign-modal-error">@(validationError ?? ErrorMessage)</p>
+        <p class="modal-error">@(validationError ?? ErrorMessage)</p>
 
-        <div class="campaign-modal-buttons">
+        <div class="modal-buttons">
             <button type="button" class="pixel-button" @onclick="OnCancel">CANCEL</button>
             <button type="submit" class="pixel-button" disabled="@IsSaving">CREATE</button>
         </div>
     </form>
-</div>
+</Modal>
 
 @code {
     private string name = string.Empty;

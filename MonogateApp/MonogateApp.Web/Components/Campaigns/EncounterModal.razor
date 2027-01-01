@@ -1,0 +1,67 @@
+﻿@using System.Net.Http.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Shared.Validation
+@using MonogateApp.Web.Components.Common
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<Modal>
+    <form @onsubmit="CreateAsync">
+        <h2>New encounter</h2>
+
+        <input class="pixel-input" @bind="name" @bind:event="oninput"
+               maxlength="@EncounterRules.NameMaxLength" placeholder="Name" />
+        <textarea class="pixel-input" @bind="description" @bind:event="oninput" rows="3"
+                  maxlength="@EncounterRules.DescriptionMaxLength"
+                  placeholder="Description (optional)"></textarea>
+
+        <p class="modal-error">@error</p>
+
+        <div class="modal-buttons">
+            <button type="button" class="pixel-button" @onclick="Close">CANCEL</button>
+            <button type="submit" class="pixel-button" disabled="@isSaving">CREATE</button>
+        </div>
+    </form>
+</Modal>
+
+@code {
+    private string name = string.Empty;
+    private string? description;
+    private string? error;
+    private bool isSaving;
+
+    private async Task CreateAsync()
+    {
+        if (name.Trim().Length < EncounterRules.NameMinLength)
+        {
+            error = $"Name must have at least {EncounterRules.NameMinLength} characters.";
+            return;
+        }
+
+        isSaving = true;
+        error = null;
+
+        try
+        {
+            var request = new CreateEncounterRequestDto { Name = name, Description = description };
+            using var response = await Http.PostAsJsonAsync("api/campaigns/mine/encounters", request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                Close();
+            }
+            else
+            {
+                error = "Something went wrong.";
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            error = "Server is not reachable.";
+        }
+
+        isSaving = false;
+    }
+
+    private void Close() => Navigation.NavigateTo(PagePaths.CampaignEncounters);
+}

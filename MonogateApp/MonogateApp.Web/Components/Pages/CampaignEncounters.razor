@@ -1,5 +1,54 @@
 ﻿@page "/my-campaign/encounters"
+@using System.Net.Http.Json
+@using System.Text.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Campaigns
+@inject HttpClient Http
 
-<PageTitle>Encounters</PageTitle>
+<PageTitle>Monogate - Encounters</PageTitle>
 
 <h1>Encounters</h1>
+
+@if (loadFailed)
+{
+    <p>Couldn't load encounters. Please try again.</p>
+}
+else if (encounters is { Count: 0 })
+{
+    <p>No encounters yet.</p>
+}
+else if (encounters is not null)
+{
+    @foreach (var encounter in encounters)
+    {
+        <div class="pixel-panel">
+            <h2>@encounter.Name</h2>
+            <p>@encounter.Description</p>
+        </div>
+    }
+}
+
+@if (IsCreating)
+{
+    <EncounterModal />
+}
+
+@code {
+    private List<EncounterDto>? encounters;
+    private bool loadFailed;
+
+    [Parameter] public bool IsCreating { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            encounters = await Http.GetFromJsonAsync<List<EncounterDto>>("api/campaigns/mine/encounters");
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or TaskCanceledException or JsonException)
+        {
+            loadFailed = true;
+        }
+    }
+}
