@@ -57,8 +57,8 @@ namespace MonogateApp.Api.Migrations
                 table: "card",
                 keyColumn: "id",
                 keyValue: 4,
-                columns: new[] { "campaign_id", "description" },
-                values: new object[] { null, "Toxins and venoms hold no power over you. You have advantage against poison effects." });
+                columns: ["campaign_id", "description"],
+                values: [null, "Toxins and venoms hold no power over you. You have advantage against poison effects."]);
 
             migrationBuilder.UpdateData(
                 table: "card",
@@ -133,7 +133,7 @@ namespace MonogateApp.Api.Migrations
             migrationBuilder.CreateIndex(
                 name: "ix_card_campaign_id_name",
                 table: "card",
-                columns: new[] { "campaign_id", "name" },
+                columns: ["campaign_id", "name"],
                 unique: true)
                 .Annotation("Npgsql:NullsDistinct", false);
 

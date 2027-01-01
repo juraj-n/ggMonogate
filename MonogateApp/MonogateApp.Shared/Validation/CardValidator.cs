@@ -14,7 +14,7 @@ public static class CardValidator
         }
 
         if (card.Type != CardType.Armor
-            && card.Description.Length > CardRules.GetDescriptionMaxLength(card.Type))
+            && card.Description?.Length > CardRules.GetDescriptionMaxLength(card.Type))
         {
             return "Description is too long.";
         }

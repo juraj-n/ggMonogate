@@ -18,7 +18,7 @@ public class EncounterService(
         }
 
         var encounters = await encounterRepository.GetByCampaignAsync(campaign.Id);
-        return encounters.Select(ToDto).ToList();
+        return [.. encounters.Select(ToDto)];
     }
 
     public async Task<EncounterDto?> CreateAsync(int ownerUserId, CreateEncounterRequestDto request)
