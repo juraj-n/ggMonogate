@@ -1,0 +1,54 @@
+﻿@implements IDisposable
+@using MonogateApp.Web.Services
+@inject CurrentUserService CurrentUser
+@inject NavigationManager Navigation
+
+<button class="pixel-button burger" type="button"
+        aria-label="Open menu" aria-expanded="@isMenuOpen"
+        @onclick="OpenMenu">
+    <img class="burger-icon" src="icons/MenuIcon.png" alt="Menu" />
+</button>
+
+@if (isMenuOpen)
+{
+    <div class="backdrop" @onclick="CloseMenu"></div>
+}
+
+<aside class="pixel-panel sidebar @(isMenuOpen ? "sidebar--open" : null)">
+    <div class="sidebar-user">
+        <span class="sidebar-username">@CurrentUser.User?.Username</span>
+        <button class="pixel-button" type="button" @onclick="LogOutAsync">LOG OUT</button>
+    </div>
+
+    @ChildContent
+</aside>
+
+@code {
+    private bool isMenuOpen;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized() =>
+        Navigation.LocationChanged += HandleLocationChanged;
+
+    private void OpenMenu() => isMenuOpen = true;
+
+    private void CloseMenu() => isMenuOpen = false;
+
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        InvokeAsync(() =>
+        {
+            CloseMenu();
+            StateHasChanged();
+        });
+    }
+
+    private async Task LogOutAsync()
+    {
+        await CurrentUser.SignOutAsync();
+        Navigation.NavigateTo(PagePaths.Login);
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= HandleLocationChanged;
+}

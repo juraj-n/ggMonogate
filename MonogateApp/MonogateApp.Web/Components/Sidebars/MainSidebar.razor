@@ -1,0 +1,20 @@
+﻿<SidebarPanel>
+    <SidebarNav Sections="sections" />
+</SidebarPanel>
+
+@code {
+    private static readonly NavSection[] sections =
+    [
+        new("Characters",
+        [
+            new("CREATE CHARACTER", PagePaths.CreateCharacter),
+            new("VIEW CHARACTERS", PagePaths.Characters)
+        ]),
+        new("Campaigns",
+        [
+            new("TAKE PART IN CAMPAIGN", null),
+            new("JOINED CAMPAIGNS", PagePaths.JoinedCampaigns),
+            new("MY CAMPAIGN", PagePaths.MyCampaign)
+        ])
+    ];
+}

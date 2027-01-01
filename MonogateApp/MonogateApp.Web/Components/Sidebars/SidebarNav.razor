@@ -1,0 +1,33 @@
+﻿@inject NavigationManager Navigation
+
+<nav>
+    @foreach (var section in Sections)
+    {
+        <section class="sidebar-section">
+            <h2 class="sidebar-title">@section.Title</h2>
+            @foreach (var item in section.Items)
+            {
+                <button class="pixel-button" type="button"
+                        disabled="@IsDisabled(item.Path)"
+                        @onclick="() => NavigateTo(item.Path)">
+                    @item.Label
+                </button>
+            }
+        </section>
+    }
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public NavSection[] Sections { get; set; } = [];
+
+    private bool IsDisabled(string? path) =>
+        path is null || new Uri(Navigation.Uri).AbsolutePath.Trim('/') == path;
+
+    private void NavigateTo(string? path)
+    {
+        if (path is not null)
+        {
+            Navigation.NavigateTo(path);
+        }
+    }
+}

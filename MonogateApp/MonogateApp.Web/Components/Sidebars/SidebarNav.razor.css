@@ -1,0 +1,11 @@
+﻿.sidebar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.sidebar-title {
+    margin: 0;
+    font-size: 1.25rem;
+}

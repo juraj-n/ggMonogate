@@ -1,5 +1,5 @@
-﻿@implements IDisposable
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
+@using MonogateApp.Web.Components.Sidebars
 @using MonogateApp.Web.Services
 @inject CurrentUserService CurrentUser
 @inject NavigationManager Navigation
@@ -11,40 +11,7 @@
             @Body
         </main>
 
-        <button class="pixel-button burger" type="button"
-                aria-label="Open menu" aria-expanded="@isMenuOpen"
-                @onclick="OpenMenu">
-            <img class="burger-icon" src="icons/MenuIcon.png" alt="Menu" />
-        </button>
-
-        @if (isMenuOpen)
-        {
-            <div class="backdrop" @onclick="CloseMenu"></div>
-        }
-
-        <aside class="pixel-panel sidebar @(isMenuOpen ? "sidebar--open" : null)">
-            <div class="sidebar-user">
-                <span class="sidebar-username">@CurrentUser.User?.Username</span>
-                <button class="pixel-button" type="button" @onclick="LogOutAsync">LOG OUT</button>
-            </div>
-
-            <nav class="sidebar-nav">
-                @foreach (var section in navSections)
-                {
-                    <section class="sidebar-section">
-                        <h2 class="sidebar-title">@section.Title</h2>
-                        @foreach (var item in section.Items)
-                        {
-                            <button class="pixel-button" type="button"
-                                    disabled="@IsDisabled(item.Path)"
-                                    @onclick="() => NavigateTo(item.Path)">
-                                @item.Label
-                            </button>
-                        }
-                    </section>
-                }
-            </nav>
-        </aside>
+        <MainSidebar />
     </div>
 }
 
@@ -55,33 +22,7 @@
 </div>
 
 @code {
-    private const string LoginPath = "login";
-    private const string CreateCharacterPath = "characters/create";
-    private const string CharactersPath = "characters";
-    private const string JoinedCampaignsPath = "joined-campaigns";
-    private const string MyCampaignsPath = "my-campaign";
-
-    private static readonly (string Title, (string Label, string? Path)[] Items)[] navSections =
-    [
-        ("Characters",
-        [
-            ("CREATE CHARACTER", CreateCharacterPath),
-            ("VIEW CHARACTERS", CharactersPath)
-        ]),
-        ("Campaigns",
-        [
-            ("TAKE PART IN CAMPAIGN", null),
-            ("JOINED CAMPAIGNS", JoinedCampaignsPath),
-            ("MY CAMPAIGN", MyCampaignsPath)
-        ])
-    ];
-
     private bool isLoaded;
-
-    protected override void OnInitialized()
-    {
-        Navigation.LocationChanged += HandleLocationChanged;
-    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -95,55 +36,10 @@
 
         if (!CurrentUser.IsLoggedIn)
         {
-            Navigation.NavigateTo(LoginPath);
+            Navigation.NavigateTo(PagePaths.Login);
             return;
         }
 
         StateHasChanged();
-    }
-
-    private bool isMenuOpen;
-
-    private void OpenMenu()
-    {
-        isMenuOpen = true;
-    }
-
-    private void CloseMenu()
-    {
-        isMenuOpen = false;
-    }
-
-    private bool IsDisabled(string? path)
-    {
-        return path is null || new Uri(Navigation.Uri).AbsolutePath.Trim('/') == path;
-    }
-
-    private void NavigateTo(string? path)
-    {
-        if (path is not null)
-        {
-            Navigation.NavigateTo(path);
-        }
-    }
-
-    private void HandleLocationChanged(object? sender, LocationChangedEventArgs e)
-    {
-        InvokeAsync(() =>
-        {
-            CloseMenu();
-            StateHasChanged();
-        });
-    }
-
-    private async Task LogOutAsync()
-    {
-        await CurrentUser.SignOutAsync();
-        Navigation.NavigateTo(LoginPath);
-    }
-
-    public void Dispose()
-    {
-        Navigation.LocationChanged -= HandleLocationChanged;
     }
 }
