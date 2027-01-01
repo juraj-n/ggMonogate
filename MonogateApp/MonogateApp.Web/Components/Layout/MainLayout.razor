@@ -11,7 +11,14 @@
             @Body
         </main>
 
-        <MainSidebar />
+        @if (IsCampaignPage)
+        {
+            <CampaignSidebar />
+        }
+        else
+        {
+            <MainSidebar />
+        }
     </div>
 }
 
@@ -41,5 +48,16 @@
         }
 
         StateHasChanged();
+    }
+
+    private bool IsCampaignPage
+    {
+        get
+        {
+            var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
+
+            return path == PagePaths.MyCampaign
+                || path.StartsWith(PagePaths.MyCampaign + "/", StringComparison.Ordinal);
+        }
     }
 }

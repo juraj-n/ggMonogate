@@ -1,0 +1,21 @@
+﻿<SidebarPanel>
+    <SidebarNav Sections="sections" />
+</SidebarPanel>
+
+@code {
+    private static readonly NavSection[] sections =
+    [
+        new("My Campaign",
+        [
+            new("HOME", PagePaths.MyCampaign),
+            new("ENCOUNTERS", PagePaths.CampaignEncounters),
+            new("MONSTERS", PagePaths.CampaignMonsters),
+            new("CARDS", PagePaths.CampaignCards),
+            new("PLAYERS", PagePaths.CampaignPlayers)
+        ]),
+        new("Main Menu",
+        [
+            new("BACK", PagePaths.Home)
+        ])
+    ];
+}
