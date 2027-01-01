@@ -7,8 +7,43 @@ namespace MonogateApp.Api.Services;
 
 public class CampaignCardService(
     ICampaignCardRepository cardRepository,
-    ICampaignRepository campaignRepository) : ICampaignCardService
+    ICampaignRepository campaignRepository,
+    IImageStorageService imageStorage) : ICampaignCardService
 {
+    private const string ImageFolder = "cards";
+
+    public async Task<CardImageResult> SetImageAsync(int cardId, int ownerUserId, IFormFile file)
+    {
+        var campaign = await campaignRepository.GetByOwnerAsync(ownerUserId);
+        var card = campaign is null
+            ? null
+            : await cardRepository.GetForUpdateAsync(cardId, campaign.Id);
+
+        if (card is null)
+        {
+            return CardImageResult.CardNotFound;
+        }
+
+        try
+        {
+            var imagePath = await imageStorage.SaveAsync(file, ImageFolder);
+
+            if (imagePath is null)
+            {
+                return CardImageResult.InvalidPicture;
+            }
+
+            card.ImagePath = imagePath;
+            await cardRepository.SaveChangesAsync();
+            return CardImageResult.Success;
+        }
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException or DbUpdateException)
+        {
+            return CardImageResult.SaveFailed;
+        }
+    }
+
     public async Task<List<CardDto>?> GetByOwnerAsync(int ownerUserId)
     {
         var campaign = await campaignRepository.GetByOwnerAsync(ownerUserId);

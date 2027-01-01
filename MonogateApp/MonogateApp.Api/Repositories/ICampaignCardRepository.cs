@@ -10,4 +10,8 @@ public interface ICampaignCardRepository
     Task<bool> NameExistsAsync(int campaignId, string name);
 
     Task AddAsync(Card card);
+
+    Task<Card?> GetForUpdateAsync(int cardId, int campaignId);
+
+    Task SaveChangesAsync();
 }

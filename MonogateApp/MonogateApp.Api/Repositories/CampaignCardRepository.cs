@@ -25,4 +25,10 @@ public class CampaignCardRepository(MonogateDbContext dbContext) : ICampaignCard
         dbContext.Set<Card>().Add(card);
         await dbContext.SaveChangesAsync();
     }
+
+    public Task<Card?> GetForUpdateAsync(int cardId, int campaignId) =>
+    dbContext.Set<Card>()
+        .SingleOrDefaultAsync(card => card.Id == cardId && card.CampaignId == campaignId);
+
+    public Task SaveChangesAsync() => dbContext.SaveChangesAsync();
 }
