@@ -43,7 +43,7 @@ public static class CardSeed
             {
                 Id = CardIds.Venomproof,
                 Name = "Venomproof",
-                Description = "Toxins and venoms hold no power over you. You advantage agains poison effects."
+                Description = "Toxins and venoms hold no power over you. You have advantage against poison effects."
             });
     }
 

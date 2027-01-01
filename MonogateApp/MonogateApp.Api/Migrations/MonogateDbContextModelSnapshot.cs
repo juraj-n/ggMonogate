@@ -111,12 +111,17 @@ namespace MonogateApp.Api.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1000L, null, null, null, null, null);
 
                     b.Property<string>("ActionCost")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("action_cost");
+
+                    b.Property<int?>("CampaignId")
+                        .HasColumnType("integer")
+                        .HasColumnName("campaign_id");
 
                     b.Property<string>("CardType")
                         .IsRequired()
@@ -148,9 +153,11 @@ namespace MonogateApp.Api.Migrations
                     b.HasKey("Id")
                         .HasName("pk_card");
 
-                    b.HasIndex("Name")
+                    b.HasIndex("CampaignId", "Name")
                         .IsUnique()
-                        .HasDatabaseName("ix_card_name");
+                        .HasDatabaseName("ix_card_campaign_id_name");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("CampaignId", "Name"), false);
 
                     b.ToTable("card", (string)null);
 
@@ -533,7 +540,7 @@ namespace MonogateApp.Api.Migrations
                         {
                             Id = 4,
                             ActionCost = "None",
-                            Description = "Toxins and venoms hold no power over you. You advantage agains poison effects.",
+                            Description = "Toxins and venoms hold no power over you. You have advantage against poison effects.",
                             Name = "Venomproof",
                             UsageLimit = "Unlimited"
                         });
@@ -557,7 +564,6 @@ namespace MonogateApp.Api.Migrations
                         .HasColumnName("max_range_meters");
 
                     b.Property<string>("OnHitBonus")
-                        .IsRequired()
                         .ValueGeneratedOnUpdateSometimes()
                         .HasColumnType("text")
                         .HasColumnName("on_hit_bonus");
@@ -627,6 +633,17 @@ namespace MonogateApp.Api.Migrations
                         .HasConstraintName("fk_campaign_app_user_owner_user_id");
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Card", b =>
+                {
+                    b.HasOne("MonogateApp.Api.Data.Entities.Campaign", "Campaign")
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_card_campaigns_campaign_id");
+
+                    b.Navigation("Campaign");
                 });
 
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.Character", b =>

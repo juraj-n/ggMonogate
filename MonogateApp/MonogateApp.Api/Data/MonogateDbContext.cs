@@ -42,8 +42,16 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
         modelBuilder.Entity<Card>(card =>
         {
             card.ToTable("card");
+            card.Property(card => card.Id)
+                .HasIdentityOptions(startValue: CardRules.CustomCardIdStart);
+            card.HasOne(card => card.Campaign)
+                .WithMany()
+                .HasForeignKey(card => card.CampaignId)
+                .OnDelete(DeleteBehavior.Cascade);
             card.Property(c => c.Name).HasMaxLength(CardNameMaxLength);
-            card.HasIndex(c => c.Name).IsUnique();
+            card.HasIndex(c => new { c.CampaignId, c.Name })
+                .IsUnique()
+                .AreNullsDistinct(false);
             card.Property(c => c.ActionCost).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
             card.Property(c => c.UsageLimit).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
             card.Property<string>(CardTypeColumn).HasMaxLength(ShortTextMaxLength);
