@@ -1,0 +1,11 @@
+﻿.encounter-card {
+    height: auto;
+    margin-bottom: 12px;
+    padding: 16px 24px;
+    overflow-wrap: anywhere;
+}
+
+    .encounter-card h2,
+    .encounter-card p {
+        margin: 0;
+    }
