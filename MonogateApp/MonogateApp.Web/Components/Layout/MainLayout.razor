@@ -1,22 +1,25 @@
 ﻿@inherits LayoutComponentBase
 @using MonogateApp.Web.Components.Sidebars
 @using MonogateApp.Web.Services
+@using MonogateApp.Web.Components.Campaigns
 @inject CurrentUserService CurrentUser
 @inject NavigationManager Navigation
 
 @if (isLoaded && CurrentUser.IsLoggedIn)
 {
     <div class="layout">
-        <main class="content">
-            @Body
-        </main>
-
         @if (IsCampaignPage)
         {
-            <CampaignSidebar />
+            <CampaignGate>
+                <ChildContent Context="campaign">
+                <main class="content">@Body</main>
+                <CampaignSidebar Campaign="campaign" />
+                </ChildContent>
+            </CampaignGate>
         }
         else
         {
+            <main class="content">@Body</main>
             <MainSidebar />
         }
     </div>
@@ -56,8 +59,7 @@
         {
             var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/');
 
-            return path == PagePaths.MyCampaign
-                || path.StartsWith(PagePaths.MyCampaign + "/", StringComparison.Ordinal);
+            return path.StartsWith("my-campaign/", StringComparison.Ordinal);
         }
     }
 }

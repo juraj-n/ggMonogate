@@ -1,21 +1,38 @@
-﻿<SidebarPanel>
+﻿@using MonogateApp.Shared.Dtos
+
+<SidebarPanel>
+    <div class="campaign-info">
+        <p class="campaign-name">@Campaign.Name</p>
+        <p class="campaign-code">Join Code: @Campaign.JoinCode</p>
+    </div>
+
     <SidebarNav Sections="sections" />
 </SidebarPanel>
 
 @code {
     private static readonly NavSection[] sections =
     [
-        new("My Campaign",
-        [
-            new("HOME", PagePaths.MyCampaign),
-            new("ENCOUNTERS", PagePaths.CampaignEncounters),
-            new("MONSTERS", PagePaths.CampaignMonsters),
-            new("CARDS", PagePaths.CampaignCards),
-            new("PLAYERS", PagePaths.CampaignPlayers)
-        ]),
         new("Main Menu",
         [
-            new("BACK", PagePaths.Home)
-        ])
+            new("HOME", PagePaths.Home)
+        ]),
+        new("Encounters",
+        [
+            new("CREATE ENCOUNTER", PagePaths.CreateEncounter),
+            new("ENCOUNTERS", PagePaths.CampaignEncounters)
+        ]),
+        new("Monsters",
+        [
+            new("CREATE MONSTER", PagePaths.CreateMonster),
+            new("MONSTERS", PagePaths.CampaignMonsters)
+        ]),
+        new("Cards",
+        [
+            new("CREATE CARD", PagePaths.CreateCard),
+            new("CARDS", PagePaths.CampaignCards)
+        ]),
+        new("Players", [])
     ];
+
+    [Parameter, EditorRequired] public required CampaignDto Campaign { get; set; }
 }

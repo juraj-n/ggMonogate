@@ -1,0 +1,95 @@
+﻿@using System.Net
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Sidebars
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+@if (campaign is not null)
+{
+    @ChildContent(campaign)
+}
+else
+{
+    <main class="gate-content">
+        @if (loadFailed)
+        {
+            <p>Couldn't load your campaign. Please try again.</p>
+        }
+    </main>
+
+    <MainSidebar />
+
+    @if (isLoaded && !loadFailed)
+    {
+        <CampaignNameModal ErrorMessage="@saveError" IsSaving="isSaving"
+                           OnCreate="CreateCampaignAsync" OnCancel="GoHome" />
+    }
+}
+
+@code {
+    private CampaignDto? campaign;
+    private bool isLoaded;
+    private bool loadFailed;
+    private bool isSaving;
+    private string? saveError;
+
+    [Parameter, EditorRequired] public required RenderFragment<CampaignDto> ChildContent { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadCampaignAsync();
+
+    private async Task LoadCampaignAsync()
+    {
+        try
+        {
+            using var response = await Http.GetAsync("api/campaigns/mine");
+
+            if (response.IsSuccessStatusCode)
+            {
+                campaign = await response.Content.ReadFromJsonAsync<CampaignDto>();
+            }
+            else
+            {
+                loadFailed = response.StatusCode != HttpStatusCode.NotFound;
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            loadFailed = true;
+        }
+
+        isLoaded = true;
+    }
+
+    private async Task CreateCampaignAsync(string name)
+    {
+        isSaving = true;
+        saveError = null;
+
+        try
+        {
+            var request = new CreateCampaignRequestDto { Name = name };
+            using var response = await Http.PostAsJsonAsync("api/campaigns", request);
+
+            if (response.IsSuccessStatusCode)
+            {
+                campaign = await response.Content.ReadFromJsonAsync<CampaignDto>();
+            }
+            else if (response.StatusCode == HttpStatusCode.Conflict)
+            {
+                await LoadCampaignAsync();
+            }
+            else
+            {
+                saveError = "Something went wrong.";
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            saveError = "Server is not reachable.";
+        }
+
+        isSaving = false;
+    }
+    
+    private void GoHome() => Navigation.NavigateTo(PagePaths.Home);
+}

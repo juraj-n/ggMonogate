@@ -1,0 +1,16 @@
+﻿.campaign-info {
+    margin-bottom: 1.5rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.campaign-name {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.campaign-code {
+    margin: 0;
+    font-size: 1.125rem;
+    color: var(--color-ink-soft);
+}
