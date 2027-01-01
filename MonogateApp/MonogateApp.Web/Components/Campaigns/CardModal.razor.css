@@ -1,0 +1,41 @@
+﻿.card-editor {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    text-align: left;
+}
+
+    .card-editor fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        border: none;
+    }
+
+    .card-editor ::deep label:not(.picture-button) {
+        display: flex;
+        flex-direction: column;
+    }
+
+.picture-button {
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+    .picture-button ::deep input {
+        display: none;
+    }
+
+@media (max-width: 767.98px) {
+    .card-editor {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+    }
+
+        .card-editor form {
+            width: 100%;
+        }
+}

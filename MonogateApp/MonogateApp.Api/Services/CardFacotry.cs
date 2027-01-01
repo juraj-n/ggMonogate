@@ -49,7 +49,7 @@ public static class CardFactory
             WeaponRange = request.WeaponRange,
             RangeMeters = isRanged ? request.RangeMeters : null,
             MaxRangeMeters = isRanged ? request.MaxRangeMeters : null,
-            OnHitBonus = request.OnHitBonus?.Trim()
+            OnHitBonus = TrimToNull(request.OnHitBonus)
         };
     }
 
@@ -59,6 +59,9 @@ public static class CardFactory
         ManaCost = request.ManaCost,
         CastingTimeRounds = request.CastingTimeRounds,
         DurationRounds = request.DurationRounds,
-        OnHitBonus = request.OnHitBonus?.Trim()
+        OnHitBonus = TrimToNull(request.OnHitBonus)
     };
+
+    private static string? TrimToNull(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

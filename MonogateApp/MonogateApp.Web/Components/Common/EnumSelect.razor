@@ -1,0 +1,23 @@
+﻿@typeparam TEnum where TEnum : struct, Enum
+
+<label>
+    @Label
+    <select class="pixel-input" value="@Value" @onchange="ChangeAsync">
+        @foreach (var option in Enum.GetValues<TEnum>())
+        {
+            <option value="@option">@ToText(option)</option>
+        }
+    </select>
+</label>
+
+@code {
+    [Parameter, EditorRequired] public required string Label { get; set; }
+    [Parameter] public TEnum Value { get; set; }
+    [Parameter] public EventCallback<TEnum> ValueChanged { get; set; }
+
+    private Task ChangeAsync(ChangeEventArgs e) =>
+        ValueChanged.InvokeAsync(Enum.Parse<TEnum>($"{e.Value}"));
+
+    private static string ToText(TEnum option) => string.Concat(option.ToString()
+        .Select((letter, index) => index > 0 && char.IsUpper(letter) ? $" {letter}" : $"{letter}"));
+}

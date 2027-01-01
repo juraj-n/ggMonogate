@@ -3,6 +3,7 @@
 @using System.Text.Json
 @using MonogateApp.Shared.Dtos
 @using MonogateApp.Web.Components.Common
+@using MonogateApp.Web.Components.Campaigns
 @inject HttpClient Http
 
 <PageTitle>Monogate - Cards</PageTitle>
@@ -31,9 +32,16 @@ else if (cards is not null)
     }
 }
 
+@if (IsCreating)
+{
+    <CardModal />
+}
+
 @code {
     private List<CardDto>? cards;
     private bool loadFailed;
+
+    [Parameter] public bool IsCreating { get; set; }
 
     protected override async Task OnInitializedAsync()
     {

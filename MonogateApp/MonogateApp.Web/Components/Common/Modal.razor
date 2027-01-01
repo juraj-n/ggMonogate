@@ -1,9 +1,10 @@
 ﻿<div class="modal-backdrop">
-    <div class="pixel-panel modal-window">
+    <div class="pixel-panel modal-window @(IsWide ? "modal-window--wide" : null)">
         @ChildContent
     </div>
 </div>
 
 @code {
+    [Parameter] public bool IsWide { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

@@ -16,6 +16,10 @@
     text-align: center;
 }
 
+.modal-window--wide {
+    max-width: 720px;
+}
+
     .modal-window ::deep form {
         display: flex;
         flex-direction: column;
