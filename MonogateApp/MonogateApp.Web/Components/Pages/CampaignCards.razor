@@ -1,5 +1,50 @@
 ﻿@page "/my-campaign/cards"
+@using System.Net.Http.Json
+@using System.Text.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Common
+@inject HttpClient Http
 
-<PageTitle>Cards</PageTitle>
+<PageTitle>Monogate - Cards</PageTitle>
 
 <h1>Cards</h1>
+
+@if (loadFailed)
+{
+    <p>Couldn't load cards. Please try again.</p>
+}
+else if (cards is { Count: 0 })
+{
+    <p>No cards yet.</p>
+}
+else if (cards is not null)
+{
+    @foreach (var group in cards.GroupBy(card => card.Type).OrderBy(group => group.Key))
+    {
+        <h2>@group.Key</h2>
+        <div class="card-list">
+            @foreach (var card in group)
+            {
+                <GameCard @key="card.Id" Card="card" Scale="3" ShowDetails="true" />
+            }
+        </div>
+    }
+}
+
+@code {
+    private List<CardDto>? cards;
+    private bool loadFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            cards = await Http.GetFromJsonAsync<List<CardDto>>("api/campaigns/mine/cards");
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or TaskCanceledException or JsonException)
+        {
+            loadFailed = true;
+        }
+    }
+}
