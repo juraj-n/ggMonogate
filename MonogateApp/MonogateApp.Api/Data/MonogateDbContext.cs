@@ -16,6 +16,7 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
     public DbSet<Card> Cards => Set<Card>();
     public DbSet<Character> Characters => Set<Character>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
+    public DbSet<Encounter> Encounters => Set<Encounter>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +24,7 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
         ConfigureCards(modelBuilder);
         ConfigureCharacters(modelBuilder);
         ConfigureCampaigns(modelBuilder);
+        ConfigureEncounters(modelBuilder);
     }
 
     private static void ConfigureUsers(ModelBuilder modelBuilder)
@@ -116,6 +118,25 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
             entity.HasOne(campaign => campaign.Owner)
                 .WithOne()
                 .HasForeignKey<Campaign>(campaign => campaign.OwnerUserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    private static void ConfigureEncounters(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Encounter>(entity =>
+        {
+            entity.ToTable("encounter");
+
+            entity.Property(encounter => encounter.Name)
+                .HasMaxLength(EncounterRules.NameMaxLength);
+
+            entity.Property(encounter => encounter.Description)
+                .HasMaxLength(EncounterRules.DescriptionMaxLength);
+
+            entity.HasOne(encounter => encounter.Campaign)
+                .WithMany()
+                .HasForeignKey(encounter => encounter.CampaignId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

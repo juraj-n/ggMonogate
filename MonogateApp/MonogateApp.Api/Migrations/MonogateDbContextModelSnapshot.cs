@@ -313,6 +313,39 @@ namespace MonogateApp.Api.Migrations
                     b.ToTable("character_card", (string)null);
                 });
 
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Encounter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CampaignId")
+                        .HasColumnType("integer")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_encounter");
+
+                    b.HasIndex("CampaignId")
+                        .HasDatabaseName("ix_encounter_campaign_id");
+
+                    b.ToTable("encounter", (string)null);
+                });
+
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.ArmorCard", b =>
                 {
                     b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
@@ -625,6 +658,18 @@ namespace MonogateApp.Api.Migrations
                         .HasConstraintName("fk_character_card_characters_character_id");
 
                     b.Navigation("Card");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Encounter", b =>
+                {
+                    b.HasOne("MonogateApp.Api.Data.Entities.Campaign", "Campaign")
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_encounter_campaign_campaign_id");
+
+                    b.Navigation("Campaign");
                 });
 
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.Character", b =>
