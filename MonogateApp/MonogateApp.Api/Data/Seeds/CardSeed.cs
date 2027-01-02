@@ -55,24 +55,24 @@ public static class CardSeed
                 Id = CardIds.LeatherArmor,
                 Name = "Leather Armor",
                 ArmorType = ArmorType.Light,
-                ArmorClassModifier = 2,
-                Material = "Leather"
+                ArmorClassModifier = "+2",
+                Description = "Leather"
             },
             new ArmorCard
             {
                 Id = CardIds.ScaleMailArmor,
                 Name = "Scale Mail Armor",
                 ArmorType = ArmorType.Medium,
-                ArmorClassModifier = 4,
-                Material = "Metals"
+                ArmorClassModifier = "+4",
+                Description = "Metals"
             },
             new ArmorCard
             {
                 Id = CardIds.PlateArmor,
                 Name = "Plate Armor",
                 ArmorType = ArmorType.Heavy,
-                ArmorClassModifier = 6,
-                Material = "Metals"
+                ArmorClassModifier = "+6",
+                Description = "Metals"
             });
     }
 

@@ -25,71 +25,69 @@
                 <InputFile OnChange="SelectPictureAsync" accept=".png,.jpg,.jpeg" />
             </label>
 
-            <fieldset disabled="@(createdCardId is not null)">
-                <EnumSelect Label="Type" @bind-Value="card.Type" />
+            <div class="card-fields">
+                <fieldset disabled="@(createdCardId is not null)">
+                    <EnumSelect Label="Type" @bind-Value="card.Type" />
 
-                <label>
-                    Name
-                    <input class="pixel-input" @bind="card.Name" @bind:event="oninput"
-                           maxlength="@CardRules.NameMaxLength" />
-                </label>
-
-                @if (card.Type == CardType.Armor)
-                {
-                    <EnumSelect Label="Armor type" @bind-Value="card.ArmorType" />
-                    <label>AC modifier <input class="pixel-input" type="number" @bind="card.ArmorClassModifier" /></label>
                     <label>
-                        Material
-                        <input class="pixel-input" @bind="card.Material" @bind:event="oninput"
-                               maxlength="@CardRules.MaterialMaxLength" />
+                        Name
+                        <input class="pixel-input" @bind="card.Name" @bind:event="oninput"
+                               maxlength="@CardRules.NameMaxLength" />
                     </label>
-                }
-                else if (card.Type == CardType.Weapon)
-                {
-                    <EnumSelect Label="Weapon type" @bind-Value="card.WeaponType" />
-                    <EnumSelect Label="Range type" @bind-Value="card.WeaponRange" />
 
-                    @if (card.WeaponRange == WeaponRange.Ranged)
+                    @if (card.Type == CardType.Armor)
                     {
-                        <label>Range (m) <input class="pixel-input" type="number" @bind="card.RangeMeters" /></label>
-                        <label>Max range (m) <input class="pixel-input" type="number" @bind="card.MaxRangeMeters" /></label>
+                        <EnumSelect Label="Armor type" @bind-Value="card.ArmorType" />
+                        <label>
+                            AC modifier
+                            <input class="pixel-input" @bind="card.ArmorClassModifier" @bind:event="oninput"
+                                   maxlength="@CardRules.ArmorClassModifierMaxLength" />
+                        </label>
                     }
-                }
-                else if (card.Type == CardType.Spell)
-                {
-                    <label>Mana cost <input class="pixel-input" type="number" @bind="card.ManaCost" /></label>
-                    <label>Casting time (rounds) <input class="pixel-input" type="number" @bind="card.CastingTimeRounds" /></label>
-                    <label>Duration (rounds) <input class="pixel-input" type="number" @bind="card.DurationRounds" /></label>
-                }
+                    else if (card.Type == CardType.Weapon)
+                    {
+                        <EnumSelect Label="Weapon type" @bind-Value="card.WeaponType" />
+                        <EnumSelect Label="Range type" @bind-Value="card.WeaponRange" />
 
-                @if (card.Type is CardType.Weapon or CardType.Spell)
-                {
-                    <label>
-                        On-Hit (optional)
-                        <input class="pixel-input" @bind="card.OnHitBonus" @bind:event="oninput"
-                               maxlength="@CardRules.OnHitBonusMaxLength" />
-                    </label>
-                }
+                        @if (card.WeaponRange == WeaponRange.Ranged)
+                        {
+                            <label>Range (m) <input class="pixel-input" type="number" @bind="card.RangeMeters" /></label>
+                            <label>Max range (m) <input class="pixel-input" type="number" @bind="card.MaxRangeMeters" /></label>
+                        }
+                    }
+                    else if (card.Type == CardType.Spell)
+                    {
+                        <label>Mana cost <input class="pixel-input" type="number" @bind="card.ManaCost" /></label>
+                        <label>Casting time (rounds) <input class="pixel-input" type="number" @bind="card.CastingTimeRounds" /></label>
+                        <label>Duration (rounds) <input class="pixel-input" type="number" @bind="card.DurationRounds" /></label>
+                    }
 
-                @if (CardRules.CanChooseActionCost(card.Type))
-                {
-                    <EnumSelect Label="Action cost" @bind-Value="card.ActionCost" />
-                }
+                    @if (card.Type is CardType.Weapon or CardType.Spell)
+                    {
+                        <label>
+                            On-Hit (optional)
+                            <input class="pixel-input" @bind="card.OnHitBonus" @bind:event="oninput"
+                                   maxlength="@CardRules.OnHitBonusMaxLength" />
+                        </label>
+                    }
 
-                @if (CardRules.CanChooseUsageLimit(card.Type))
-                {
-                    <EnumSelect Label="Usage limit" @bind-Value="card.UsageLimit" />
-                }
+                    @if (CardRules.CanChooseActionCost(card.Type))
+                    {
+                        <EnumSelect Label="Action cost" @bind-Value="card.ActionCost" />
+                    }
 
-                @if (card.Type != CardType.Armor)
-                {
+                    @if (CardRules.CanChooseUsageLimit(card.Type))
+                    {
+                        <EnumSelect Label="Usage limit" @bind-Value="card.UsageLimit" />
+                    }
+
                     <label>
                         Description
                         <textarea class="pixel-input" rows="3" @bind="card.Description" @bind:event="oninput"
                                   maxlength="@CardRules.GetDescriptionMaxLength(card.Type)"></textarea>
                     </label>
-                }
-            </fieldset>
+                </fieldset>
+            </div>
 
             <p class="modal-error">@error</p>
 
@@ -124,7 +122,6 @@
         UsageLimit = CardRules.GetUsageLimit(card.Type, card.UsageLimit),
         ArmorType = card.ArmorType,
         ArmorClassModifier = card.ArmorClassModifier,
-        Material = card.Material,
         WeaponType = card.WeaponType,
         WeaponRange = card.WeaponRange,
         RangeMeters = card.RangeMeters,

@@ -72,8 +72,11 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
             weapon.Property(w => w.OnHitBonus).HasColumnName(OnHitBonusColumn);
         });
 
-        modelBuilder.Entity<ArmorCard>()
-            .Property(a => a.ArmorType).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+        modelBuilder.Entity<ArmorCard>(armor =>
+        {
+            armor.Property(a => a.ArmorType).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            armor.Property(a => a.ArmorClassModifier).HasMaxLength(CardRules.ArmorClassModifierMaxLength);
+        });
 
         modelBuilder.Entity<SpellCard>()
             .Property(s => s.OnHitBonus).HasColumnName(OnHitBonusColumn);

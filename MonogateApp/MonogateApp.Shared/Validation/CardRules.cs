@@ -13,7 +13,7 @@ public static class CardRules
     public const int OnHitBonusMaxLength = 11;
     public const int MaterialMaxLength = 30;
 
-    public const int MaxArmorClassModifier = 20;
+    public const int ArmorClassModifierMaxLength = 10;
     public const int MaxRangeMeters = 100;
     public const int MaxManaCost = 20;
     public const int MaxCastingTimeRounds = 100;

@@ -23,11 +23,9 @@ public class CreateCardRequestDto
     [EnumDataType(typeof(ArmorType))]
     public ArmorType ArmorType { get; set; }
 
-    [Range(0, CardRules.MaxArmorClassModifier)]
-    public int ArmorClassModifier { get; set; }
+    [StringLength(CardRules.ArmorClassModifierMaxLength)]
+    public string? ArmorClassModifier { get; set; }
 
-    [StringLength(CardRules.MaterialMaxLength)]
-    public string? Material { get; set; }
 
     [EnumDataType(typeof(WeaponType))]
     public WeaponType WeaponType { get; set; }

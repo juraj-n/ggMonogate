@@ -13,15 +13,14 @@ public static class CardValidator
             return "Name is required.";
         }
 
-        if (card.Type != CardType.Armor
-            && card.Description?.Length > CardRules.GetDescriptionMaxLength(card.Type))
+        if (card.Description?.Length > CardRules.GetDescriptionMaxLength(card.Type))
         {
             return "Description is too long.";
         }
 
         return card.Type switch
         {
-            CardType.Armor when string.IsNullOrWhiteSpace(card.Material) => "Material is required.",
+            CardType.Armor when string.IsNullOrWhiteSpace(card.ArmorClassModifier) => "AC modifier is required.",
             CardType.Weapon => ValidateRange(card),
             _ => null
         };

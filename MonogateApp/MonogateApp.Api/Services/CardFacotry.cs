@@ -34,8 +34,7 @@ public static class CardFactory
     {
         Name = name,
         ArmorType = request.ArmorType,
-        ArmorClassModifier = request.ArmorClassModifier,
-        Material = request.Material!.Trim()
+        ArmorClassModifier = request.ArmorClassModifier!.Trim()
     };
 
     private static WeaponCard CreateWeapon(string name, CreateCardRequestDto request)

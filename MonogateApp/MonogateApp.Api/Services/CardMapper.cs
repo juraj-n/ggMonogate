@@ -33,7 +33,6 @@ public static class CardMapper
             {
                 Type = CardType.Armor,
                 ArmorType = a.ArmorType,
-                Material = a.Material,
                 ArmorClassModifier = a.ArmorClassModifier
             },
             SpellCard s => dto with

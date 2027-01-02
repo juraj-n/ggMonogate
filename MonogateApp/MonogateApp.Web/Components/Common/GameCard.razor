@@ -42,7 +42,7 @@
 
     private string[] GetStats() => Card.Type switch
     {
-        CardType.Armor => [$"{Card.ArmorType}", $"AC +{Card.ArmorClassModifier}"],
+        CardType.Armor => [$"{Card.ArmorType}", $"AC {Card.ArmorClassModifier}"],
         CardType.Weapon => [Card.WeaponType?.ToString() ?? NoValue, Range, Card.OnHitBonus ?? NoValue],
         CardType.Spell => [$"Mana {Card.ManaCost}", Duration, Card.OnHitBonus ?? NoValue],
         _ => []
@@ -61,7 +61,6 @@
 
     private string DescriptionText => Card.Type switch
     {
-        CardType.Armor => $"{Card.Material}",
         _ when Card.ActionCost == ActionCost.BonusAction => $"{Card.Description} (Bonus Action)",
         _ when Card.ActionCost == ActionCost.Action => $"{Card.Description} (Action)",
         _ => Card.Description

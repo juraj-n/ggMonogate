@@ -29,6 +29,16 @@
         display: none;
     }
 
+.card-editor ::deep .game-card {
+    --px: min(4px, calc((100dvh - 200px) / 96));
+}
+
+.card-fields {
+    max-height: calc(100dvh - 340px);
+    min-height: 120px;
+    overflow-y: auto;
+}
+
 @media (max-width: 767.98px) {
     .card-editor {
         grid-template-columns: minmax(0, 1fr);
@@ -38,4 +48,12 @@
         .card-editor form {
             width: 100%;
         }
+
+        .card-editor ::deep .game-card {
+            --px: min(3px, calc(50dvh / 96));
+        }
+
+    .card-fields {
+        max-height: none;
+    }
 }

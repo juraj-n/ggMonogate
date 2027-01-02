@@ -357,8 +357,10 @@ namespace MonogateApp.Api.Migrations
                 {
                     b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
 
-                    b.Property<int>("ArmorClassModifier")
-                        .HasColumnType("integer")
+                    b.Property<string>("ArmorClassModifier")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
                         .HasColumnName("armor_class_modifier");
 
                     b.Property<string>("ArmorType")
@@ -366,11 +368,6 @@ namespace MonogateApp.Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("armor_type");
-
-                    b.Property<string>("Material")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("material");
 
                     b.ToTable("card", (string)null);
 
@@ -381,34 +378,31 @@ namespace MonogateApp.Api.Migrations
                         {
                             Id = 5,
                             ActionCost = "None",
-                            Description = "",
+                            Description = "Leather",
                             Name = "Leather Armor",
                             UsageLimit = "Unlimited",
-                            ArmorClassModifier = 2,
-                            ArmorType = "Light",
-                            Material = "Leather"
+                            ArmorClassModifier = "+2",
+                            ArmorType = "Light"
                         },
                         new
                         {
                             Id = 6,
                             ActionCost = "None",
-                            Description = "",
+                            Description = "Metals",
                             Name = "Scale Mail Armor",
                             UsageLimit = "Unlimited",
-                            ArmorClassModifier = 4,
-                            ArmorType = "Medium",
-                            Material = "Metals"
+                            ArmorClassModifier = "+4",
+                            ArmorType = "Medium"
                         },
                         new
                         {
                             Id = 7,
                             ActionCost = "None",
-                            Description = "",
+                            Description = "Metals",
                             Name = "Plate Armor",
                             UsageLimit = "Unlimited",
-                            ArmorClassModifier = 6,
-                            ArmorType = "Heavy",
-                            Material = "Metals"
+                            ArmorClassModifier = "+6",
+                            ArmorType = "Heavy"
                         });
                 });
 

@@ -17,8 +17,7 @@ public record CardDto
     public int? RangeMeters { get; init; }
     public int? MaxRangeMeters { get; init; }
     public ArmorType? ArmorType { get; init; }
-    public string? Material { get; init; }
-    public int? ArmorClassModifier { get; init; }
+    public string? ArmorClassModifier { get; init; }
     public int? ManaCost { get; init; }
     public int? CastingTimeRounds { get; init; }
     public int? DurationRounds { get; init; }
