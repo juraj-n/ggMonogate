@@ -17,6 +17,7 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
     public DbSet<Character> Characters => Set<Character>();
     public DbSet<Campaign> Campaigns => Set<Campaign>();
     public DbSet<Encounter> Encounters => Set<Encounter>();
+    public DbSet<Monster> Monsters => Set<Monster>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,6 +26,7 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
         ConfigureCharacters(modelBuilder);
         ConfigureCampaigns(modelBuilder);
         ConfigureEncounters(modelBuilder);
+        ConfigureMonsters(modelBuilder);
     }
 
     private static void ConfigureUsers(ModelBuilder modelBuilder)
@@ -148,6 +150,38 @@ public class MonogateDbContext(DbContextOptions<MonogateDbContext> options) : Db
             entity.HasOne(encounter => encounter.Campaign)
                 .WithMany()
                 .HasForeignKey(encounter => encounter.CampaignId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+    }
+
+    private static void ConfigureMonsters(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Monster>(monster =>
+        {
+            monster.ToTable("monster");
+            monster.Property(m => m.Id)
+                .HasIdentityOptions(startValue: MonsterRules.CustomMonsterIdStart);
+            monster.Property(m => m.Name).HasMaxLength(MonsterRules.NameMaxLength);
+            monster.Property(m => m.Type).HasConversion<string>().HasMaxLength(ShortTextMaxLength);
+            monster.HasIndex(m => new { m.CampaignId, m.Name })
+                .IsUnique()
+                .AreNullsDistinct(false);
+            monster.HasOne(m => m.Campaign)
+                .WithMany()
+                .HasForeignKey(m => m.CampaignId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MonsterCard>(monsterCard =>
+        {
+            monsterCard.ToTable("monster_card");
+            monsterCard.HasOne<Monster>()
+                .WithMany(monster => monster.Cards)
+                .HasForeignKey(mc => mc.MonsterId)
+                .OnDelete(DeleteBehavior.Cascade);
+            monsterCard.HasOne(mc => mc.Card)
+                .WithMany()
+                .HasForeignKey(mc => mc.CardId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
     }

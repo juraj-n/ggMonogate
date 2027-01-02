@@ -1,6 +1,13 @@
-﻿.card-list {
+﻿h1,
+h2,
+p {
+    text-align: center;
+}
+
+.card-list {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 16px;
     margin-bottom: 24px;
 }

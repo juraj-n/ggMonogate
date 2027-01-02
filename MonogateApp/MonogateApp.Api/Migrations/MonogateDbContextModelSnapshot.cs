@@ -353,6 +353,105 @@ namespace MonogateApp.Api.Migrations
                     b.ToTable("encounter", (string)null);
                 });
 
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Monster", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1000L, null, null, null, null, null);
+
+                    b.Property<int>("Agility")
+                        .HasColumnType("integer")
+                        .HasColumnName("agility");
+
+                    b.Property<int>("ArmorClass")
+                        .HasColumnType("integer")
+                        .HasColumnName("armor_class");
+
+                    b.Property<int?>("CampaignId")
+                        .HasColumnType("integer")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<int>("Charisma")
+                        .HasColumnType("integer")
+                        .HasColumnName("charisma");
+
+                    b.Property<string>("ImagePath")
+                        .HasColumnType("text")
+                        .HasColumnName("image_path");
+
+                    b.Property<int>("MaxHp")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_hp");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("Speed")
+                        .HasColumnType("integer")
+                        .HasColumnName("speed");
+
+                    b.Property<int>("Strength")
+                        .HasColumnType("integer")
+                        .HasColumnName("strength");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<int>("Wissom")
+                        .HasColumnType("integer")
+                        .HasColumnName("wissom");
+
+                    b.HasKey("Id")
+                        .HasName("pk_monster");
+
+                    b.HasIndex("CampaignId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_monster_campaign_id_name");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("CampaignId", "Name"), false);
+
+                    b.ToTable("monster", (string)null);
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.MonsterCard", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CardId")
+                        .HasColumnType("integer")
+                        .HasColumnName("card_id");
+
+                    b.Property<int>("MonsterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("monster_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_monster_card");
+
+                    b.HasIndex("CardId")
+                        .HasDatabaseName("ix_monster_card_card_id");
+
+                    b.HasIndex("MonsterId")
+                        .HasDatabaseName("ix_monster_card_monster_id");
+
+                    b.ToTable("monster_card", (string)null);
+                });
+
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.ArmorCard", b =>
                 {
                     b.HasBaseType("MonogateApp.Api.Data.Entities.Card");
@@ -683,7 +782,42 @@ namespace MonogateApp.Api.Migrations
                     b.Navigation("Campaign");
                 });
 
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Monster", b =>
+                {
+                    b.HasOne("MonogateApp.Api.Data.Entities.Campaign", "Campaign")
+                        .WithMany()
+                        .HasForeignKey("CampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_monster_campaign_campaign_id");
+
+                    b.Navigation("Campaign");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.MonsterCard", b =>
+                {
+                    b.HasOne("MonogateApp.Api.Data.Entities.Card", "Card")
+                        .WithMany()
+                        .HasForeignKey("CardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_monster_card_cards_card_id");
+
+                    b.HasOne("MonogateApp.Api.Data.Entities.Monster", null)
+                        .WithMany("Cards")
+                        .HasForeignKey("MonsterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_monster_card_monsters_monster_id");
+
+                    b.Navigation("Card");
+                });
+
             modelBuilder.Entity("MonogateApp.Api.Data.Entities.Character", b =>
+                {
+                    b.Navigation("Cards");
+                });
+
+            modelBuilder.Entity("MonogateApp.Api.Data.Entities.Monster", b =>
                 {
                     b.Navigation("Cards");
                 });
