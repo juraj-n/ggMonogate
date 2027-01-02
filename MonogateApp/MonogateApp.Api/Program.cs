@@ -65,6 +65,9 @@ builder.Services.AddScoped<IEncounterService, EncounterService>();
 builder.Services.AddScoped<ICampaignCardRepository, CampaignCardRepository>();
 builder.Services.AddScoped<ICampaignCardService, CampaignCardService>();
 
+builder.Services.AddScoped<IMonsterRepository, MonsterRepository>();
+builder.Services.AddScoped<IMonsterService, MonsterService>();
+
 builder.Services.Configure<UploadSettings>(builder.Configuration.GetSection(UploadSettings.SectionName));
 builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
 
