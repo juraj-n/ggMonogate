@@ -407,9 +407,9 @@ namespace MonogateApp.Api.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("type");
 
-                    b.Property<int>("Wissom")
+                    b.Property<int>("Wisdom")
                         .HasColumnType("integer")
-                        .HasColumnName("wissom");
+                        .HasColumnName("wisdom");
 
                     b.HasKey("Id")
                         .HasName("pk_monster");

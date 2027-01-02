@@ -19,7 +19,7 @@ public class Monster
 
     public int Strength { get; set; }
     public int Agility { get; set; }
-    public int Wissom { get; set; }
+    public int Wisdom { get; set; }
     public int Charisma { get; set; }
 
     public string? ImagePath { get; set; }
