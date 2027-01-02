@@ -12,10 +12,16 @@
     private string FileName => Type switch
     {
         StatType.Hp => "HP",
+        StatType.Armor => "ArmorClass",
         StatType.Mana => "Mana",
         StatType.Credits => "Credits",
         _ => "Speed"
     };
 
-    private string Label => Type == StatType.Hp ? "Hit points" : Type.ToString();
+    private string Label => Type switch
+    {
+        StatType.Hp => "Hit points",
+        StatType.Armor => "Armor class",
+        _ => Type.ToString()
+    };
 }

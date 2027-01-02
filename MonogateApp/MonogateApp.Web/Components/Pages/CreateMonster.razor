@@ -1,0 +1,186 @@
+﻿@page "/my-campaign/monsters/create"
+@using System.Net
+@using System.Net.Http.Json
+@using System.Text.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Shared.Enums
+@using MonogateApp.Shared.Validation
+@using MonogateApp.Web.Components.Characters
+@using MonogateApp.Web.Components.Common
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>Monogate - Create Monster</PageTitle>
+
+<div class="create-monster">
+    <h1>CREATE MONSTER</h1>
+
+    <CreationSection Title="1. Name, Type & Appearance">
+        <div class="monster-basics">
+            <label>
+                Name
+                <input class="pixel-input" @bind="name" @bind:event="oninput"
+                       maxlength="@MonsterRules.NameMaxLength" />
+            </label>
+            <EnumSelect Label="Type" @bind-Value="type" />
+            <AppearancePicker @bind-Picture="picture" DefaultImagePath="images/monsters/default.png" />
+        </div>
+    </CreationSection>
+
+    <CreationSection Title="2. Stats">
+        <div class="monster-stats">
+            <label>
+                <StatIcon Type="StatType.Hp">
+                    <input type="number" @bind="maxHp" min="@MonsterRules.MinStatValue" />
+                </StatIcon>
+                Max HP
+            </label>
+            <label>
+                <StatIcon Type="StatType.Armor">
+                    <input type="number" @bind="armorClass" min="@MonsterRules.MinStatValue" />
+                </StatIcon>
+                Armor Class
+            </label>
+            <label>
+                <StatIcon Type="StatType.Speed">
+                    <input type="number" @bind="speed" min="@MonsterRules.MinStatValue" />
+                </StatIcon>
+                Speed (m)
+            </label>
+        </div>
+    </CreationSection>
+
+    <CreationSection Title="3. Ability Scores">
+        <div class="monster-abilities">
+            @foreach (var ability in Enum.GetValues<Ability>())
+            {
+                <AbilityField Ability="ability"
+                              Value="scores.GetValueOrDefault(ability)"
+                              Total="GetScore(ability)"
+                              Min="MonsterRules.MinAbilityScore"
+                              Max="MonsterRules.MaxAbilityScore"
+                              ValueChanged="score => scores[ability] = score" />
+            }
+        </div>
+    </CreationSection>
+
+    <p class="monster-error">@error</p>
+
+    <button class="pixel-button" disabled="@isSaving" @onclick="SaveAsync">
+        @(createdId is null ? "Confirm" : "Retry picture")
+    </button>
+
+    @if (createdId is not null)
+    {
+        <button class="pixel-button" disabled="@isSaving" @onclick="GoToMonsters">Skip picture</button>
+    }
+</div>
+
+@code {
+    private const string MonstersUrl = "api/campaigns/mine/monsters";
+
+    private readonly Dictionary<Ability, int?> scores = [];
+    private string name = string.Empty;
+    private MonsterType type;
+    private SelectedPicture? picture;
+    private int? maxHp;
+    private int? armorClass;
+    private int? speed;
+    private int? createdId;
+    private string? error;
+    private bool isSaving;
+
+    private int? GetScore(Ability ability)
+    {
+        var score = scores.GetValueOrDefault(ability);
+        return score is >= MonsterRules.MinAbilityScore and <= MonsterRules.MaxAbilityScore ? score : null;
+    }
+
+    private string? GetValidationError()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "Name is required.";
+        }
+
+        if (new[] { maxHp, armorClass, speed }.Any(value => value is null or < MonsterRules.MinStatValue))
+        {
+            return $"HP, armor class and speed must be at least {MonsterRules.MinStatValue}.";
+        }
+
+        return Enum.GetValues<Ability>().Any(ability => GetScore(ability) is null)
+            ? $"Ability scores must be {MonsterRules.MinAbilityScore}-{MonsterRules.MaxAbilityScore}."
+            : null;
+    }
+
+    private async Task SaveAsync()
+    {
+        error = createdId is null ? GetValidationError() : null;
+
+        if (error is not null)
+        {
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            createdId ??= await CreateAsync();
+
+            if (createdId is not null && await UploadPictureAsync())
+            {
+                GoToMonsters();
+            }
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or TaskCanceledException or JsonException)
+        {
+            error = "Server is not reachable.";
+        }
+
+        isSaving = false;
+    }
+
+    private async Task<int?> CreateAsync()
+    {
+        using var response = await Http.PostAsJsonAsync(MonstersUrl, BuildRequest());
+
+        if (response.IsSuccessStatusCode)
+        {
+            return await response.Content.ReadFromJsonAsync<int>();
+        }
+
+        error = response.StatusCode == HttpStatusCode.Conflict
+            ? "A monster with this name already exists."
+            : "Something went wrong.";
+        return null;
+    }
+
+    private async Task<bool> UploadPictureAsync()
+    {
+        if (picture is null
+            || await PictureUploader.UploadAsync(Http, $"{MonstersUrl}/{createdId}/image", picture))
+        {
+            return true;
+        }
+
+        error = "The monster was saved, but the picture was not.";
+        return false;
+    }
+
+    private CreateMonsterRequestDto BuildRequest() => new()
+    {
+        Name = name,
+        Type = type,
+        MaxHp = maxHp!.Value,
+        ArmorClass = armorClass!.Value,
+        Speed = speed!.Value,
+        Strength = GetScore(Ability.Strength)!.Value,
+        Agility = GetScore(Ability.Agility)!.Value,
+        Wisdom = GetScore(Ability.Wisdom)!.Value,
+        Charisma = GetScore(Ability.Charisma)!.Value
+    };
+
+    private void GoToMonsters() => Navigation.NavigateTo(PagePaths.CampaignMonsters);
+}

@@ -1,0 +1,30 @@
+﻿@using MonogateApp.Shared.Enums
+@using MonogateApp.Shared.Validation
+
+<div class="sheet-abilities">
+    @foreach (var (ability, score) in Abilities)
+    {
+        <AbilityIcon @key="ability" Ability="ability">
+            <span class="ability-line">@score</span>
+            <span class="ability-line">(@FormatModifier(score))</span>
+        </AbilityIcon>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Strength { get; set; }
+    [Parameter, EditorRequired] public int Agility { get; set; }
+    [Parameter, EditorRequired] public int Wisdom { get; set; }
+    [Parameter, EditorRequired] public int Charisma { get; set; }
+
+    private (Ability, int)[] Abilities =>
+    [
+        (Ability.Strength, Strength),
+        (Ability.Agility, Agility),
+        (Ability.Wisdom, Wisdom),
+        (Ability.Charisma, Charisma)
+    ];
+
+    private static string FormatModifier(int score) =>
+        $"{CharacterRules.GetModifier(score):+0;-0;+0}";
+}

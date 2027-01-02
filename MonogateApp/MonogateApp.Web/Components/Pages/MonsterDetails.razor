@@ -1,0 +1,37 @@
+﻿@page "/my-campaign/monsters/{Id:int}"
+@using System.Net.Http.Json
+@using System.Text.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Campaigns
+@inject HttpClient Http
+
+<PageTitle>Monogate - Monster</PageTitle>
+
+@if (loadFailed)
+{
+    <p>Couldn't load the monster. Please try again.</p>
+}
+else if (monster is not null)
+{
+    <MonsterSheet Monster="monster" />
+}
+
+@code {
+    private MonsterDetailsDto? monster;
+    private bool loadFailed;
+
+    [Parameter] public int Id { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            monster = await Http.GetFromJsonAsync<MonsterDetailsDto>($"api/campaigns/mine/monsters/{Id}");
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or TaskCanceledException or JsonException)
+        {
+            loadFailed = true;
+        }
+    }
+}

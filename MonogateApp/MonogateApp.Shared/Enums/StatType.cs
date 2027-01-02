@@ -5,5 +5,6 @@ public enum StatType
     Hp,
     Mana,
     Credits,
-    Speed
+    Speed,
+    Armor
 }

@@ -4,7 +4,7 @@
 <label class="ability-field @(IsInvalid ? "ability-field--invalid" : null)">
     <AbilityIcon Ability="Ability">
         <input class="ability-input" type="number"
-               min="@CharacterRules.MinRolledScore" max="@CharacterRules.MaxRolledScore"
+               min="@Min" max="@Max"
                value="@Value" @oninput="OnInput" />
     </AbilityIcon>
     <span class="ability-total">
@@ -16,12 +16,14 @@
 </label>
 
 @code {
-    private bool IsInvalid => Value is not null && !CharacterRules.IsRolledScoreValid(Value);
+    private bool IsInvalid => Value is int value && (value < Min || value > Max);
 
     [Parameter, EditorRequired] public required Ability Ability { get; set; }
     [Parameter] public int? Value { get; set; }
     [Parameter] public int? Total { get; set; }
     [Parameter] public EventCallback<int?> ValueChanged { get; set; }
+    [Parameter] public int Min { get; set; } = CharacterRules.MinRolledScore;
+    [Parameter] public int Max { get; set; } = CharacterRules.MaxRolledScore;
 
     private Task OnInput(ChangeEventArgs e) =>
         ValueChanged.InvokeAsync(int.TryParse(e.Value?.ToString(), out var score) ? score : null);

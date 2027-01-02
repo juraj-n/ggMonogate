@@ -1,0 +1,12 @@
+﻿<a class="pixel-panel overview-tile" href="@Href">
+    <HexFrame ImagePath="@ImageUrl" />
+    <span class="overview-title">@Title</span>
+    <span class="overview-subtitle">@Subtitle</span>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public required string Href { get; set; }
+    [Parameter, EditorRequired] public required string Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? ImageUrl { get; set; }
+}

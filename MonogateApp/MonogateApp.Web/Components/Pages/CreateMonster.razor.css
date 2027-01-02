@@ -1,0 +1,52 @@
+﻿h1 {
+    text-align: center;
+}
+
+.create-monster {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.monster-basics,
+.monster-stats,
+.monster-abilities {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+}
+
+    .monster-stats label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        --stat-width: 96px;
+    }
+
+    .monster-stats ::deep input {
+        width: 60cqw;
+        border: none;
+        background: transparent;
+        font: inherit;
+        font-size: 20cqw;
+        text-align: center;
+    }
+
+.monster-error {
+    min-height: 1.5em;
+    color: var(--color-danger);
+    text-align: center;
+}
+
+@media (max-width: 479.98px) {
+    .monster-abilities {
+        --ability-width: 64px;
+        --ability-height: 77px;
+        gap: 4px;
+    }
+}

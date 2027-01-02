@@ -1,5 +1,57 @@
 ﻿@page "/my-campaign/monsters"
+@using System.Net.Http.Json
+@using System.Text.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Common
+@using MonogateApp.Web.Services
+@inject HttpClient Http
 
-<PageTitle>Monsters</PageTitle>
+<PageTitle>Monogate - Monsters</PageTitle>
 
 <h1>Monsters</h1>
+
+@if (loadFailed)
+{
+    <p>Couldn't load monsters. Please try again.</p>
+}
+else if (monsters is { Count: 0 })
+{
+    <p>No monsters yet.</p>
+}
+else if (monsters is not null)
+{
+    @foreach (var group in monsters.GroupBy(monster => monster.Type).OrderBy(group => group.Key))
+    {
+        <h2>@group.Key</h2>
+        <div class="monster-grid">
+            @foreach (var monster in group)
+            {
+                <OverviewTile @key="monster.Id"
+                              Href="@($"{PagePaths.CampaignMonsters}/{monster.Id}")"
+                              Title="@monster.Name"
+                              Subtitle="@monster.Type.ToString()"
+                              ImageUrl="@(UploadedFiles.GetUrl(monster.ImagePath) ?? DefaultImagePath)" />
+            }
+        </div>
+    }
+}
+
+@code {
+    private const string DefaultImagePath = "images/monsters/default.png";
+
+    private List<MonsterSummaryDto>? monsters;
+    private bool loadFailed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            monsters = await Http.GetFromJsonAsync<List<MonsterSummaryDto>>("api/campaigns/mine/monsters");
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or TaskCanceledException or JsonException)
+        {
+            loadFailed = true;
+        }
+    }
+}

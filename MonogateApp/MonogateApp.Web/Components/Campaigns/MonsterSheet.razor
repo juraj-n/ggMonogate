@@ -1,0 +1,33 @@
+﻿@using MonogateApp.Shared.Dtos
+@using MonogateApp.Shared.Enums
+@using MonogateApp.Web.Components.Common
+@using MonogateApp.Web.Services
+
+<div class="monster-sheet">
+    <HexFrame ImagePath="@(UploadedFiles.GetUrl(Monster.ImagePath) ?? "images/monsters/default.png")" AltText="" />
+    <h1>@Monster.Name</h1>
+    <p>@Monster.Type</p>
+
+    <AbilityRow Strength="Monster.Strength" Agility="Monster.Agility"
+                Wisdom="Monster.Wisdom" Charisma="Monster.Charisma" />
+
+    <div class="monster-stat-row">
+        <StatIcon Type="StatType.Hp">
+            <span class="stat-value">@Monster.MaxHp</span>
+        </StatIcon>
+        <StatIcon Type="StatType.Armor">
+            <span class="stat-value">@Monster.ArmorClass</span>
+        </StatIcon>
+        <StatIcon Type="StatType.Speed">
+            <span class="stat-value">@Monster.Speed m</span>
+        </StatIcon>
+    </div>
+
+    <div class="monster-deck">
+        <DeckSummary Cards="Monster.Cards" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required MonsterDetailsDto Monster { get; set; }
+}
