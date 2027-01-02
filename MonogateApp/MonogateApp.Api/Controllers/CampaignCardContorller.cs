@@ -58,9 +58,9 @@ public class CampaignCardController(ICampaignCardService cardService) : Controll
 
         return await cardService.SetImageAsync(id, userId, file) switch
         {
-            CardImageResult.Success => NoContent(),
-            CardImageResult.CardNotFound => NotFound(),
-            CardImageResult.InvalidPicture => BadRequest("The picture is not a valid PNG or JPG."),
+            ImageUploadResult.Success => NoContent(),
+            ImageUploadResult.NotFound => NotFound(),
+            ImageUploadResult.InvalidPicture => BadRequest("The picture is not a valid PNG or JPG."),
             _ => StatusCode(StatusCodes.Status500InternalServerError, "The picture could not be saved.")
         };
     }

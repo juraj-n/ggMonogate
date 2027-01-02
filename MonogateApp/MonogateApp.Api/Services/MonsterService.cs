@@ -8,8 +8,43 @@ namespace MonogateApp.Api.Services;
 
 public class MonsterService(
     IMonsterRepository monsterRepository,
-    ICampaignRepository campaignRepository) : IMonsterService
+    ICampaignRepository campaignRepository,
+    IImageStorageService imageStorage) : IMonsterService
 {
+    private const string ImageFolder = "monsters";
+
+    public async Task<ImageUploadResult> SetImageAsync(int monsterId, int ownerUserId, IFormFile file)
+    {
+        var campaign = await campaignRepository.GetByOwnerAsync(ownerUserId);
+        var monster = campaign is null
+            ? null
+            : await monsterRepository.GetForUpdateAsync(monsterId, campaign.Id);
+
+        if (monster is null)
+        {
+            return ImageUploadResult.NotFound;
+        }
+
+        try
+        {
+            var imagePath = await imageStorage.SaveAsync(file, ImageFolder);
+
+            if (imagePath is null)
+            {
+                return ImageUploadResult.InvalidPicture;
+            }
+
+            monster.ImagePath = imagePath;
+            await monsterRepository.SaveChangesAsync();
+            return ImageUploadResult.Success;
+        }
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException or DbUpdateException)
+        {
+            return ImageUploadResult.SaveFailed;
+        }
+    }
+
     public async Task<List<MonsterSummaryDto>?> GetAllAsync(int ownerUserId)
     {
         var campaign = await campaignRepository.GetByOwnerAsync(ownerUserId);

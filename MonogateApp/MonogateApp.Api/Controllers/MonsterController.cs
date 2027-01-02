@@ -65,6 +65,23 @@ public class MonsterController(IMonsterService monsterService) : ControllerBase
         };
     }
 
+    [HttpPost("{id:int}/image")]
+    public async Task<IActionResult> UploadImage(int id, IFormFile file)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        return await monsterService.SetImageAsync(id, userId, file) switch
+        {
+            ImageUploadResult.Success => NoContent(),
+            ImageUploadResult.NotFound => NotFound(),
+            ImageUploadResult.InvalidPicture => BadRequest("The picture is not a valid PNG or JPG."),
+            _ => StatusCode(StatusCodes.Status500InternalServerError, "The picture could not be saved.")
+        };
+    }
+
     private bool TryGetUserId(out int userId)
     {
         var claim = User.FindFirst(ClaimTypes.NameIdentifier) ?? User.FindFirst(JwtRegisteredClaimNames.Sub);

@@ -12,7 +12,7 @@ public class CampaignCardService(
 {
     private const string ImageFolder = "cards";
 
-    public async Task<CardImageResult> SetImageAsync(int cardId, int ownerUserId, IFormFile file)
+    public async Task<ImageUploadResult> SetImageAsync(int cardId, int ownerUserId, IFormFile file)
     {
         var campaign = await campaignRepository.GetByOwnerAsync(ownerUserId);
         var card = campaign is null
@@ -21,7 +21,7 @@ public class CampaignCardService(
 
         if (card is null)
         {
-            return CardImageResult.CardNotFound;
+            return ImageUploadResult.NotFound;
         }
 
         try
@@ -30,17 +30,17 @@ public class CampaignCardService(
 
             if (imagePath is null)
             {
-                return CardImageResult.InvalidPicture;
+                return ImageUploadResult.InvalidPicture;
             }
 
             card.ImagePath = imagePath;
             await cardRepository.SaveChangesAsync();
-            return CardImageResult.Success;
+            return ImageUploadResult.Success;
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException or DbUpdateException)
         {
-            return CardImageResult.SaveFailed;
+            return ImageUploadResult.SaveFailed;
         }
     }
 

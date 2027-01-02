@@ -36,12 +36,12 @@ public class CharacterService(
         return new(character.Id, null);
     }
 
-    public async Task<UploadImageResult> SetImageAsync(int characterId, int ownerUserId, IFormFile file)
+    public async Task<ImageUploadResult> SetImageAsync(int characterId, int ownerUserId, IFormFile file)
     {
         var character = await characterRepository.GetOwnedAsync(characterId, ownerUserId);
         if (character is null)
         {
-            return UploadImageResult.CharacterNotFound;
+            return ImageUploadResult.NotFound;
         }
 
         try
@@ -49,7 +49,7 @@ public class CharacterService(
             var path = await imageStorage.SaveAsync(file, UploadSettings.CharactersFolder);
             if (path is null)
             {
-                return UploadImageResult.InvalidPicture;
+                return ImageUploadResult.InvalidPicture;
             }
 
             character.ImagePath = path;
@@ -57,10 +57,10 @@ public class CharacterService(
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or DbUpdateException)
         {
-            return UploadImageResult.SaveFailed;
+            return ImageUploadResult.SaveFailed;
         }
 
-        return UploadImageResult.Success;
+        return ImageUploadResult.Success;
     }
 
     private static Character BuildCharacter(CreateCharacterRequestDto request, int ownerUserId)

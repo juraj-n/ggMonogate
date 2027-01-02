@@ -1,9 +1,9 @@
 ﻿namespace MonogateApp.Api.Services;
 
-public enum UploadImageResult
+public enum ImageUploadResult
 {
     Success,
-    CharacterNotFound,
+    NotFound,
     InvalidPicture,
     SaveFailed
 }

@@ -32,9 +32,9 @@ public class CharacterController(ICharacterService characterService) : Controlle
 
         return await characterService.SetImageAsync(id, userId, file) switch
         {
-            UploadImageResult.Success => NoContent(),
-            UploadImageResult.CharacterNotFound => NotFound(),
-            UploadImageResult.InvalidPicture => BadRequest("The picture is not a valid PNG or JPG."),
+            ImageUploadResult.Success => NoContent(),
+            ImageUploadResult.NotFound => NotFound(),
+            ImageUploadResult.InvalidPicture => BadRequest("The picture is not a valid PNG or JPG."),
             _ => StatusCode(StatusCodes.Status500InternalServerError, "The picture could not be saved.")
         };
     }

@@ -19,4 +19,5 @@ public interface IMonsterService
     Task<MonsterDetailsDto?> GetDetailsAsync(int monsterId, int ownerUserId);
     Task<List<CardDto>?> GetDeckOptionsAsync(int ownerUserId);
     Task<CreateMonsterResult> CreateAsync(int ownerUserId, CreateMonsterRequestDto request);
+    Task<ImageUploadResult> SetImageAsync(int monsterId, int ownerUserId, IFormFile file);
 }
