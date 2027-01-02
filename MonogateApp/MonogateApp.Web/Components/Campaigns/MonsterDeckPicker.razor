@@ -1,0 +1,75 @@
+﻿@using System.Net.Http.Json
+@using System.Text.Json
+@using MonogateApp.Shared.Dtos
+@using MonogateApp.Web.Components.Common
+@inject HttpClient Http
+
+@if (loadFailed)
+{
+    <p>Couldn't load cards. Please try again.</p>
+}
+else if (options is { Count: 0 })
+{
+    <p>No cards created yet.</p>
+}
+else if (options is not null)
+{
+    <div class="deck-options">
+        @foreach (var card in options)
+        {
+            var count = SelectedIds.Count(id => id == card.Id);
+
+            <div class="deck-option" @key="card.Id">
+                <GameCard Card="card" Scale="3" ShowDetails="true"
+                          IsSelected="count > 0" OnClick="() => Toggle(card.Id)" />
+
+                @if (count > 0)
+                {
+                    <div class="deck-count">
+                        <button type="button" class="pixel-button" @onclick="() => RemoveCopy(card.Id)">-</button>
+                        <span>x@(count)</span>
+                        <button type="button" class="pixel-button" @onclick="() => AddCopy(card.Id)">+</button>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <h3>Monster's deck</h3>
+    <DeckSummary Cards="Deck" />
+}
+
+@code {
+    private List<CardDto>? options;
+    private bool loadFailed;
+
+    [Parameter, EditorRequired] public required List<int> SelectedIds { get; set; }
+
+    private List<CardDto> Deck =>
+        [.. SelectedIds.Select(id => options!.First(card => card.Id == id))];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            options = await Http.GetFromJsonAsync<List<CardDto>>("api/campaigns/mine/monsters/deck-options");
+        }
+        catch (Exception exception) when (exception is HttpRequestException
+            or TaskCanceledException or JsonException)
+        {
+            loadFailed = true;
+        }
+    }
+
+    private void Toggle(int cardId)
+    {
+        if (SelectedIds.RemoveAll(id => id == cardId) == 0)
+        {
+            AddCopy(cardId);
+        }
+    }
+
+    private void AddCopy(int cardId) => SelectedIds.Add(cardId);
+
+    private void RemoveCopy(int cardId) => SelectedIds.Remove(cardId);
+}

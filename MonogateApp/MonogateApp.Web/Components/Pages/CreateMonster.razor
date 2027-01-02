@@ -7,6 +7,7 @@
 @using MonogateApp.Shared.Validation
 @using MonogateApp.Web.Components.Characters
 @using MonogateApp.Web.Components.Common
+@using MonogateApp.Web.Components.Campaigns
 @inject HttpClient Http
 @inject NavigationManager Navigation
 
@@ -64,6 +65,10 @@
         </div>
     </CreationSection>
 
+    <CreationSection Title="4. Deck">
+        <MonsterDeckPicker SelectedIds="cardIds" />
+    </CreationSection>
+
     <p class="monster-error">@error</p>
 
     <button class="pixel-button" disabled="@isSaving" @onclick="SaveAsync">
@@ -78,6 +83,8 @@
 
 @code {
     private const string MonstersUrl = "api/campaigns/mine/monsters";
+
+    private readonly List<int> cardIds = [];
 
     private readonly Dictionary<Ability, int?> scores = [];
     private string name = string.Empty;
@@ -179,7 +186,8 @@
         Strength = GetScore(Ability.Strength)!.Value,
         Agility = GetScore(Ability.Agility)!.Value,
         Wisdom = GetScore(Ability.Wisdom)!.Value,
-        Charisma = GetScore(Ability.Charisma)!.Value
+        Charisma = GetScore(Ability.Charisma)!.Value,
+        CardIds = cardIds
     };
 
     private void GoToMonsters() => Navigation.NavigateTo(PagePaths.CampaignMonsters);
